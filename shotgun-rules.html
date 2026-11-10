@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shotgun Rules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0e12;
+    --panel: #16181f;
+    --panel-2: #1d2029;
+    --line: rgba(255, 255, 255, 0.09);
+    --fg: #f3f1ec;
+    --muted: #9a9ca6;
+    --hot: #ff7a1a;
+    --hot-2: #ffb347;
+    --hot-glow: rgba(255, 122, 26, 0.45);
+    --ok: #3ddc84;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Road lane dashes scrolling down behind everything */
+  .road {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255, 122, 26, 0.16), transparent 70%),
+      linear-gradient(90deg, transparent calc(50% - 2px), rgba(255, 255, 255, 0.05) calc(50% - 2px), rgba(255, 255, 255, 0.05) calc(50% + 2px), transparent calc(50% + 2px));
+  }
+  .road::after {
+    content: ""; position: absolute; left: calc(50% - 3px); top: -120px; bottom: 0; width: 6px;
+    background: repeating-linear-gradient(to bottom, rgba(255, 179, 71, 0.22) 0 60px, transparent 60px 120px);
+    animation: drive 1.2s linear infinite;
+  }
+  @keyframes drive { to { transform: translateY(120px); } }
+
+  main {
+    position: relative; z-index: 1;
+    max-width: 880px; margin: 0 auto;
+    padding: 48px 16px 64px;
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--hot-2);
+    padding: 6px 12px; border: 1px solid rgba(255, 179, 71, 0.3); border-radius: 999px;
+    background: rgba(255, 122, 26, 0.08);
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+    font-size: clamp(64px, 14vw, 132px); line-height: 0.88; letter-spacing: 0.01em;
+    margin: 18px 0 12px;
+    background: linear-gradient(180deg, #fff 30%, var(--hot-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 17px; max-width: 560px; }
+  .sub b { color: var(--fg); font-weight: 600; }
+
+  /* Reservation card */
+  .reserved {
+    margin-top: 36px;
+    display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+    padding: 28px;
+    background: linear-gradient(135deg, var(--panel-2), var(--panel));
+    border: 1px solid rgba(255, 122, 26, 0.45);
+    border-radius: 20px;
+    box-shadow: 0 0 0 1px rgba(255, 122, 26, 0.1), 0 20px 60px -20px var(--hot-glow);
+    position: relative; overflow: hidden;
+  }
+  .reserved::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.06) 50%, transparent 60%);
+    transform: translateX(-100%);
+    animation: sheen 4.5s ease-in-out infinite;
+  }
+  @keyframes sheen { 60%, 100% { transform: translateX(100%); } }
+  .reserved-label {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .reserved-name {
+    font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 10vw, 80px); line-height: 1;
+    color: var(--hot); text-shadow: 0 0 28px var(--hot-glow);
+    margin: 6px 0 10px;
+  }
+  .reserved-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 13px; font-weight: 500; color: var(--fg);
+    padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+  }
+  .status {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .lock {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 14px; letter-spacing: 0.12em;
+    color: #0d0e12; background: var(--ok);
+    padding: 8px 14px; border-radius: 999px;
+  }
+  .lock .dot { width: 8px; height: 8px; border-radius: 50%; background: #0d0e12; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  /* Countdown */
+  .countdown {
+    margin-top: 16px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .tick {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 8px; text-align: center;
+  }
+  .tick .n { font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .tick .u { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
+  .countdown-cap { margin-top: 10px; font-size: 14px; color: var(--muted); text-align: center; }
+
+  /* Seating chart + chat log */
+  .grid2 { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+  }
+  .panel h2 {
+    font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 30px; letter-spacing: 0.03em; margin-bottom: 14px;
+  }
+  .car { display: block; width: 100%; max-width: 240px; margin: 0 auto; }
+  .seat-pulse { animation: pulse 2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  .legend { margin-top: 14px; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+  .legend span { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
+
+  .chat { display: flex; flex-direction: column; gap: 10px; }
+  .chat-head {
+    display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line);
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe); font-weight: 700; font-size: 15px;
+  }
+  .chat-head .t { font-weight: 600; }
+  .chat-head .s { font-size: 12px; color: var(--muted); }
+  .msg { max-width: 85%; padding: 9px 13px; border-radius: 16px; font-size: 15px; }
+  .msg small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .msg.them { background: var(--panel-2); border-bottom-left-radius: 4px; }
+  .msg.me { align-self: flex-end; background: var(--hot); color: #1a0d02; font-weight: 600; border-bottom-right-radius: 4px; }
+  .msg.me small { color: rgba(26, 13, 2, 0.7); }
+  .sys { align-self: center; font-size: 12px; color: var(--muted); padding: 4px 10px; border: 1px dashed var(--line); border-radius: 999px; }
+
+  /* Rules */
+  .rules-head { margin-top: 48px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .rules-head h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 48px; letter-spacing: 0.02em; }
+  .rules-head p { color: var(--muted); font-size: 14px; }
+  ol.rules { list-style: none; margin-top: 16px; display: grid; gap: 10px; counter-reset: r; }
+  ol.rules li {
+    counter-increment: r;
+    display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  ol.rules li:hover { border-color: rgba(255, 122, 26, 0.4); transform: translateX(4px); }
+  ol.rules li::before {
+    content: "§" counter(r, decimal-leading-zero);
+    font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1.1; color: var(--hot);
+  }
+  ol.rules b { display: block; font-weight: 600; margin-bottom: 2px; }
+  ol.rules p { color: var(--muted); font-size: 15px; }
+
+  /* Appeal */
+  .appeal {
+    margin-top: 40px; text-align: center;
+    padding: 28px 20px; border: 1px dashed rgba(255, 255, 255, 0.15); border-radius: 18px;
+  }
+  .appeal h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 32px; letter-spacing: 0.02em; }
+  .appeal p { color: var(--muted); font-size: 15px; margin: 4px 0 16px; }
+  button {
+    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+    color: var(--fg); background: var(--panel-2); border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 12px 22px; border-radius: 12px; transition: background 0.2s, border-color 0.2s;
+  }
+  button:hover { background: #262a36; border-color: var(--hot); }
+  .verdict {
+    margin-top: 16px; min-height: 52px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 0.03em; color: #ff5a5a;
+  }
+  .verdict.show { animation: stamp 0.35s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes stamp { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } }
+  .appeal .count { font-size: 13px; color: var(--muted); }
+
+  footer { margin-top: 48px; text-align: center; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 680px) {
+    main { padding-top: 32px; }
+    .reserved { grid-template-columns: 1fr; padding: 22px; }
+    .status { align-items: flex-start; }
+    .grid2 { grid-template-columns: 1fr; }
+    .tick .n { font-size: 36px; }
+    ol.rules li { grid-template-columns: 44px 1fr; padding: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="road" aria-hidden="true"></div>
+
+<main>
+  <span class="eyebrow">🚗 Firhaj's car · Official ruling</span>
+  <h1>Shotgun<br>Rules</h1>
+  <p class="sub">On the record for the <b>Lowkey</b> cruise, <b>Sunday, November 15</b>. Shotgun was called, it was logged, and it is final.</p>
+
+  <section class="reserved" aria-label="Current shotgun reservation">
+    <div>
+      <div class="reserved-label">Currently reserved for shotgun</div>
+      <div class="reserved-name">Areeb Niaz</div>
+      <div class="reserved-meta">
+        <span class="chip">Seat: Front passenger</span>
+        <span class="chip">Vehicle: Firhaj's car</span>
+        <span class="chip">Called in: Lowkey</span>
+      </div>
+    </div>
+    <div class="status">
+      <span class="lock"><span class="dot"></span>LOCKED</span>
+      <span class="chip">Appeals: 0 granted</span>
+    </div>
+  </section>
+
+  <div class="countdown" id="countdown" aria-live="polite">
+    <div class="tick"><div class="n" id="cd-d">--</div><div class="u">Days</div></div>
+    <div class="tick"><div class="n" id="cd-h">--</div><div class="u">Hours</div></div>
+    <div class="tick"><div class="n" id="cd-m">--</div><div class="u">Mins</div></div>
+    <div class="tick"><div class="n" id="cd-s">--</div><div class="u">Secs</div></div>
+  </div>
+  <p class="countdown-cap" id="cd-cap">until cruise day. The seat stays warm the whole time.</p>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Seating Chart</h2>
+      <svg class="car" viewBox="0 0 200 340" role="img" aria-label="Top-down car seating chart: Firhaj driving, Areeb in the front passenger seat">
+        <!-- body -->
+        <rect x="20" y="10" width="160" height="320" rx="56" fill="#22252f" stroke="#3a3e4c" stroke-width="2"/>
+        <!-- windshield and rear window -->
+        <path d="M44 78 Q100 52 156 78 L148 104 Q100 90 52 104 Z" fill="#2f4b66" opacity="0.8"/>
+        <path d="M52 276 Q100 288 148 276 L154 298 Q100 314 46 298 Z" fill="#2f4b66" opacity="0.6"/>
+        <!-- headlights -->
+        <rect x="40" y="18" width="30" height="8" rx="4" fill="#ffe6a8"/>
+        <rect x="130" y="18" width="30" height="8" rx="4" fill="#ffe6a8"/>
+        <!-- driver seat (left) -->
+        <rect x="40" y="120" width="52" height="62" rx="12" fill="#353a48"/>
+        <circle cx="66" cy="108" r="11" fill="none" stroke="#6b7080" stroke-width="3"/>
+        <text x="66" y="156" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="600" fill="#c9cbd3">FIRHAJ</text>
+        <!-- shotgun seat (right) -->
+        <rect class="seat-pulse" x="104" y="116" width="60" height="70" rx="14" fill="#ff7a1a" opacity="0.25"/>
+        <rect x="108" y="120" width="52" height="62" rx="12" fill="#ff7a1a"/>
+        <text x="134" y="152" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="17" fill="#1a0d02">AREEB</text>
+        <text x="134" y="166" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="8" font-weight="700" fill="#1a0d02">SHOTGUN</text>
+        <!-- back bench -->
+        <rect x="40" y="206" width="120" height="58" rx="12" fill="#2b2f3b"/>
+        <text x="100" y="232" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="600" fill="#8d909c">EVERYONE ELSE</text>
+        <text x="100" y="247" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="8" fill="#6b7080">(first come, first squished)</text>
+      </svg>
+      <div class="legend">
+        <div><span style="background:#ff7a1a"></span>Reserved: Areeb Niaz</div>
+        <div><span style="background:#353a48"></span>Driver: Firhaj</div>
+        <div><span style="background:#2b2f3b"></span>Open seating, no guarantees</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>The Evidence</h2>
+      <div class="chat">
+        <div class="chat-head">
+          <div class="avatar">L</div>
+          <div><div class="t">Lowkey</div><div class="s">group chat</div></div>
+        </div>
+        <div class="msg them"><small>Firhaj</small>cruise sunday the 15th, i'm driving</div>
+        <div class="msg me"><small>Areeb</small>SHOTGUN 🔫</div>
+        <div class="sys">Call logged. No objections in time.</div>
+        <div class="msg them"><small>someone, too late</small>wait no</div>
+        <div class="sys">Objection ignored per §07</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="rules-head">
+    <h2>The Rules</h2>
+    <p>Binding for all members of Lowkey.</p>
+  </div>
+  <ol class="rules">
+    <li><div><b>The call is binding.</b><p>Shotgun called in Lowkey is binding, legally and spiritually. Screenshots exist.</p></div></li>
+    <li><div><b>The call covers the whole trip.</b><p>Covers the drive there, the drive back, and every gas station stop in between. No re-calls at the halfway point.</p></div></li>
+    <li><div><b>Snack runs don't forfeit the seat.</b><p>Leaving the car for a Tim's run does not free up the seat. It is held, and you'll be removed if you sit in it.</p></div></li>
+    <li><div><b>No medical appeals.</b><p>"I get carsick in the back" was not raised before the call. Take a Gravol.</p></div></li>
+    <li><div><b>Shotgun controls the aux.</b><p>The driver gets a veto. Nobody else gets one. Back-seat song requests go through the shotgun office.</p></div></li>
+    <li><div><b>Shotgun has duties.</b><p>Navigation, snack distribution, and staying awake to keep Firhaj company. The seat is a privilege and a job.</p></div></li>
+    <li><div><b>Late objections are void.</b><p>Saying "wait no" after the call is logged changes nothing. Neither does "I called it in my head."</p></div></li>
+    <li><div><b>Only the driver can overturn it.</b><p>Firhaj is the only authority above shotgun. Bribes may be offered to him. Results are not guaranteed.</p></div></li>
+    <li><div><b>Hands off the front door.</b><p>Anyone reaching for the front passenger handle before Areeb gets in gets moved to the middle seat.</p></div></li>
+    <li><div><b>Disputes go to Lowkey.</b><p>All complaints can be posted in the group chat, where they will be left on read.</p></div></li>
+  </ol>
+
+  <section class="appeal">
+    <h3>Think you have a case?</h3>
+    <p>File an appeal. It'll be reviewed fairly and denied.</p>
+    <button type="button" id="appeal">Challenge the call</button>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="count" id="appeal-count"></div>
+  </section>
+
+  <footer>Shotgun office · Lowkey cruise · Nov 15</footer>
+</main>
+
+<script>
+  // Cruise day is Sunday, Nov 15, 2026; count down to the start of that day locally.
+  const target = new Date(2026, 10, 15, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0');
+  const els = ['d', 'h', 'm', 's'].map(k => document.getElementById('cd-' + k));
+  const cap = document.getElementById('cd-cap');
+
+  function tick() {
+    let diff = target - new Date();
+    if (diff <= 0) {
+      els.forEach(el => el.textContent = '00');
+      cap.textContent = new Date() < new Date(2026, 10, 16) ? "It's cruise day. Areeb's in the front." : 'Cruise complete. Shotgun served with honour.';
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    els[0].textContent = pad(Math.floor(s / 86400));
+    els[1].textContent = pad(Math.floor(s / 3600) % 24);
+    els[2].textContent = pad(Math.floor(s / 60) % 60);
+    els[3].textContent = pad(s % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  const verdicts = [
+    'Appeal denied.',
+    'Denied. See §01.',
+    'Rejected. Seat is still taken.',
+    'Denied. Take it up with Firhaj.',
+    'Denied. Nice try though.',
+    'Left on read.',
+    'Denied. Back seat has legroom, apparently.',
+    'Appeal shredded.',
+  ];
+  const btn = document.getElementById('appeal');
+  const verdict = document.getElementById('verdict');
+  const count = document.getElementById('appeal-count');
+  let filed = 0, last = -1;
+
+  btn.addEventListener('click', () => {
+    let i;
+    do { i = Math.floor(Math.random() * verdicts.length); } while (i === last);
+    last = i;
+    filed++;
+    verdict.classList.remove('show');
+    void verdict.offsetWidth;
+    verdict.textContent = verdicts[i];
+    verdict.classList.add('show');
+    count.textContent = `${filed} appeal${filed === 1 ? '' : 's'} filed · 0 granted`;
+  });
+</script>
+</body>
+</html>
