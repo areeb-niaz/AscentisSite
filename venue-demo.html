@@ -13,516 +13,320 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Hall Rentals | Optimist Club of Newmarket</title>
+    <title>Freedom Venue | Concierge Demo</title>
     <meta
       name="description"
-      content="Optimist Youth Centre Hall Rentals: an affordable event space in Newmarket that gives back to the community. Seats 250."
+      content="Concierge demo for Freedom Venue, a 2,200 sq ft industrial smart loft in Toronto's Golden Mile. Prepared by Ascentis Labs."
     />
-    <meta name="theme-color" content="#0b1f4d" />
-    <link rel="icon" type="image/png" href="assets/optimist/logo-192.png" />
-    <link rel="apple-touch-icon" href="assets/optimist/logo-192.png" />
-    <link rel="preload" as="image" href="assets/optimist/hall-800.webp" imagesrcset="assets/optimist/hall-800.webp 800w, assets/optimist/hall.webp 1330w" imagesizes="(min-width: 900px) 50vw, 100vw" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-weight='800' font-size='30' text-anchor='middle' fill='%23f5c518'%3EFV%3C/text%3E%3C/svg%3E" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <link href="https://cdn.jsdelivr.net/npm/@n8n/chat@1.29.1/dist/style.css" rel="stylesheet" />
 
     <style>
       /* ============================================================
-         Optimist Club of Newmarket: design tokens
-         Plain and quiet on purpose. White page, thin rules, flat
-         buttons. The one bold element is the navy hero, which
-         shares its glow with the chat header.
+         Freedom Venue concierge demo: design tokens
+         Dark industrial theme, one gold accent. The chat is the star;
+         the page exists to give it something true to talk about.
          ============================================================ */
       :root {
-        --navy:      #0b1f4d;  /* headings, mission band            */
-        --blue:      #1d4a9e;  /* Optimist blue, links and actions  */
-        --blue-dark: #163b80;  /* button hover                      */
-        --blue-soft: #eef3fc;
-        --gold:      #c9a24a;  /* small accents only                */
-        --gold-ink:  #7a5a12;  /* gold that is safe for text        */
-        --paper:     #ffffff;
-        --mist:      #f5f7fa;  /* alternate section ground          */
-        --ink:       #1a2133;
-        --muted:     #4f586b;
-        --line:      #e2e5ec;
-
-        --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-        --glow:
-          radial-gradient(120% 90% at 0% 0%, rgba(58, 118, 230, 0.55), transparent 55%),
-          radial-gradient(90% 80% at 100% 100%, rgba(226, 176, 74, 0.22), transparent 60%),
-          linear-gradient(135deg, #0b1f4d 0%, #14306f 100%);
-
-        --gut: clamp(1rem, 4vw, 2.5rem);
-        --max: 1120px;
+        --bg: #0b0b0d;
+        --bg-2: #111114;
+        --panel: #17171b;
+        --panel-2: #1e1e23;
+        --line: #2a2a31;
+        --text: #f3f1ea;
+        --muted: #a3a3ad;
+        --gold: #f5c518;
+        --gold-deep: #d9a90a;
+        --font: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+        --radius: 14px;
       }
 
       *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
-
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
-        background: var(--paper);
-        color: var(--ink);
+        background: var(--bg);
+        color: var(--text);
         font-family: var(--font);
-        font-size: 1.125rem;      /* 18px: the readers here skew older */
+        font-size: 1.0625rem;
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
       }
+      h1, h2, h3, p, ul { margin: 0; }
+      ul { padding: 0; list-style: none; }
+      a { color: inherit; }
+      button { font: inherit; cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 
-      h1, h2, h3 { font-weight: 700; color: var(--navy); line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
-      h2 { font-size: clamp(1.625rem, 3.6vw, 2.125rem); margin-bottom: clamp(1.25rem, 3vw, 2rem); }
-      h3 { font-size: 1.125rem; letter-spacing: -0.01em; }
-      p { margin: 0 0 1em; }
-      a { color: var(--blue); text-underline-offset: 3px; }
-      img { max-width: 100%; display: block; }
+      .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
 
-      .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gut); }
-      .section { padding-block: clamp(3rem, 7vw, 5rem); }
-      .section--mist { background: var(--mist); border-block: 1px solid var(--line); }
-
-      .icon { width: 1.5rem; height: 1.5rem; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-
-      .skip {
-        position: absolute;
-        left: 1rem;
-        top: -4rem;
-        z-index: 100;
-        background: var(--navy);
-        color: #fff;
-        padding: 0.75rem 1rem;
-        border-radius: 6px;
-      }
-      .skip:focus { top: 1rem; }
-
-      :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
-
-      /* ---------- buttons: flat, small radius, no shadow ---------- */
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        min-height: 3rem;
-        padding: 0.7rem 1.35rem;
-        border-radius: 8px;
-        border: 1px solid transparent;
-        font-family: var(--font);
-        font-size: 1.0625rem;
-        font-weight: 600;
-        line-height: 1.2;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-      }
-      .btn .icon { width: 1.2rem; height: 1.2rem; }
-      .btn--primary { background: var(--blue); color: #fff; }
-      .btn--primary:hover { background: var(--blue-dark); }
-      .btn--secondary { background: var(--paper); color: var(--blue); border-color: #c3cee2; }
-      .btn--secondary:hover { border-color: var(--blue); background: var(--blue-soft); }
-      .btn--small { min-height: 2.6rem; padding: 0.45rem 1rem; font-size: 0.9375rem; white-space: nowrap; }
-
-      /* ============================================================
-         Demo banner + header
-         ============================================================ */
+      /* ---------- demo banner ---------- */
       .demo-banner {
-        background: var(--navy);
-        color: #c9d5ee;
-        font-size: 0.8125rem;
+        background: var(--gold);
+        color: #14120a;
         text-align: center;
-        padding: 0.45rem var(--gut);
+        font-size: 0.875rem;
+        font-weight: 600;
+        padding: 0.45rem 1rem;
       }
-      .demo-banner strong { color: #fff; font-weight: 600; }
 
+      /* ---------- header ---------- */
       .header {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        background: rgba(255, 255, 255, 0.94);
-        -webkit-backdrop-filter: blur(10px);
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(11, 11, 13, 0.86);
         backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--line);
       }
-      .header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.25rem; }
-      .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--navy); min-width: 0; }
-      .brand img { width: 40px; height: 40px; }
-      .brand__name { font-weight: 700; font-size: 1rem; line-height: 1.2; }
-      .brand__sub { display: block; font-size: 0.75rem; font-weight: 500; color: var(--muted); }
-      .header__actions { display: flex; align-items: center; gap: 1.25rem; }
-      .header__phone { font-weight: 600; text-decoration: none; white-space: nowrap; font-size: 0.9375rem; }
-      @media (max-width: 720px) { .header__phone { display: none; } }
-      @media (max-width: 400px) {
-        .brand__sub { display: none; }
-        .brand img { width: 36px; height: 36px; }
-        .header .brand__name { font-size: 0.9375rem; }
-        .header .btn--small { padding-inline: 0.8rem; font-size: 0.875rem; }
-      }
+      .header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; }
+      .brand { display: flex; flex-direction: column; text-decoration: none; line-height: 1.05; }
+      .brand__name { font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: 0.06em; text-transform: uppercase; }
+      .brand__sub { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-top: 0.2rem; }
+      .header__actions { display: flex; align-items: center; gap: 1.1rem; }
+      .header__phone { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+      .header__phone:hover { color: var(--text); }
 
-      /* ============================================================
-         Hero
-         ============================================================ */
-      /* The page's one bold moment: same glow as the chat header. */
+      /* ---------- buttons ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+        border: 1px solid transparent; border-radius: 999px;
+        padding: 0.85rem 1.5rem; font-weight: 700; font-size: 1rem; text-decoration: none;
+        transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn--primary { background: var(--gold); color: #14120a; }
+      .btn--primary:hover { background: #ffd43b; }
+      .btn--ghost { background: transparent; color: var(--text); border-color: var(--line); }
+      .btn--ghost:hover { border-color: var(--gold); color: var(--gold); }
+      .btn--small { padding: 0.55rem 1.05rem; font-size: 0.92rem; }
+      .icon { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+      /* ---------- hero ---------- */
       .hero {
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        /* the club roundel's own colours: Optimist blue in one corner,
-           its gold in the other, deep navy between them */
+        position: relative; overflow: hidden;
+        padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(3rem, 6vw, 4.5rem);
         background:
-          radial-gradient(90% 80% at 0% 0%, rgba(38, 84, 184, 0.9), transparent 62%),
-          radial-gradient(80% 80% at 100% 100%, rgba(214, 168, 72, 0.5), transparent 64%),
-          linear-gradient(135deg, #0a1c47 0%, #102a63 55%, #0b1f4d 100%);
-        color: #c9d5ee;
-        padding-block: clamp(2.75rem, 7vw, 5rem);
+          radial-gradient(60rem 26rem at 78% -10%, rgba(245, 197, 24, 0.16), transparent 60%),
+          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 100% 56px,
+          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 56px 100%,
+          var(--bg);
+        border-bottom: 1px solid var(--line);
       }
-      /* a second patch of blue light that drifts very slowly across the navy */
-      .hero::before {
-        content: '';
-        position: absolute;
-        inset: -25%;
-        z-index: -1;
-        background: radial-gradient(38% 48% at 35% 40%, rgba(56, 104, 205, 0.45), transparent 70%);
-        animation: hero-drift 12s ease-in-out infinite alternate;
-        pointer-events: none;
+      .hero__grid { display: grid; gap: 2.5rem; align-items: center; }
+      @media (min-width: 940px) { .hero__grid { grid-template-columns: 1.05fr 0.95fr; gap: 3.5rem; } }
+      .eyebrow {
+        display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase;
+        color: var(--gold); border: 1px solid rgba(245, 197, 24, 0.45); border-radius: 6px; padding: 0.4rem 0.75rem;
       }
-      /* film grain over the gradient, so it reads as printed light rather than a flat fill */
-      .hero::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        background-size: 180px 180px;
-        opacity: 0.32;
-        mix-blend-mode: overlay;
-        pointer-events: none;
+      .hero h1 {
+        font-family: var(--display); font-weight: 800; text-transform: uppercase;
+        font-size: clamp(3.4rem, 10vw, 6.4rem); line-height: 0.92; letter-spacing: 0.01em; margin: 1.1rem 0 1rem;
       }
-      @keyframes hero-drift {
-        from { transform: translate3d(-8%, -6%, 0); }
-        to   { transform: translate3d(12%, 8%, 0); }
+      .hero__lead { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--text); max-width: 34rem; }
+      .hero__sub { color: var(--muted); margin-top: 0.6rem; max-width: 34rem; }
+      .hero__actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.7rem; }
+
+      /* ---------- ask panel: the page's centrepiece ---------- */
+      .ask {
+        background: linear-gradient(180deg, #1c1a12, var(--panel) 42%);
+        border: 1px solid rgba(245, 197, 24, 0.35);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 30px 80px -30px rgba(245, 197, 24, 0.25), 0 20px 50px -20px rgba(0, 0, 0, 0.8);
       }
-      .hero__grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-      .hero h1 { color: #fff; font-size: clamp(2.25rem, 5.6vw, 3.4rem); letter-spacing: -0.03em; margin-bottom: 1rem; max-width: 14ch; }
-      .hero__sub { font-size: clamp(1.125rem, 2.1vw, 1.25rem); color: #eef3ff; max-width: 30rem; margin-bottom: 1.75rem; }
-      .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-      .hero__call { margin: 1.25rem 0 0; color: #dfe7f8; font-size: 1rem; }
-      .hero__call a { color: #fff; font-weight: 600; text-decoration-color: rgba(255, 255, 255, 0.45); }
-      .hero__photo img {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1330 / 924;
-        object-fit: cover;
-        border-radius: 12px;
-        outline: 1px solid rgba(255, 255, 255, 0.14);
-        outline-offset: -1px;
+      .ask__head { display: flex; align-items: center; gap: 0.85rem; }
+      .ask__avatar {
+        width: 46px; height: 46px; border-radius: 50%; background: var(--gold); color: #14120a;
+        display: grid; place-items: center; flex: none; box-shadow: 0 0 0 5px rgba(245, 197, 24, 0.18);
       }
-      /* flat buttons, inverted for the navy ground */
-      .hero .btn { transition: background-color 0.15s, border-color 0.15s, box-shadow 0.3s; }
-      .hero .btn--primary { background: #fff; color: var(--navy); }
-      .hero .btn--secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.45); }
-      /* soft halo on hover or keyboard focus: light around the button, not a drop shadow */
-      .hero .btn--primary:hover,
-      .hero .btn--primary:focus-visible {
-        background: #fff;
-        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14), 0 0 28px 2px rgba(130, 170, 255, 0.55);
+      .ask__title { font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.1; }
+      .ask__status { display: flex; align-items: center; gap: 0.45rem; color: var(--muted); font-size: 0.88rem; }
+      .ask__dot { width: 8px; height: 8px; border-radius: 50%; background: #35d07f; box-shadow: 0 0 0 0 rgba(53, 208, 127, 0.6); animation: pulse 2.2s infinite; }
+      @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(53, 208, 127, 0); } 100% { box-shadow: 0 0 0 0 rgba(53, 208, 127, 0); } }
+      .ask__label { margin: 1.3rem 0 0.7rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+      .ask__chips { display: grid; gap: 0.55rem; }
+      .chip {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; text-align: left;
+        background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+        padding: 0.8rem 1rem; font-size: 0.98rem; font-weight: 500;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
       }
-      .hero .btn--secondary:hover,
-      .hero .btn--secondary:focus-visible {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: #fff;
-        box-shadow: 0 0 22px 0 rgba(130, 170, 255, 0.35);
-      }
-      @media (max-width: 899px) { .hero__actions .btn { flex: 1 1 12rem; } }
-      @media (min-width: 900px) { .hero__grid { grid-template-columns: 1fr 1fr; } }
+      .chip:hover { border-color: var(--gold); background: #23221c; transform: translateX(2px); }
+      .chip .icon { color: var(--gold); }
+      .ask__foot { margin-top: 1.1rem; }
+      .ask__foot .btn { width: 100%; }
+      .ask__note { margin-top: 0.8rem; font-size: 0.85rem; color: var(--muted); text-align: center; }
+
+      /* ---------- sections ---------- */
+      .section { padding: clamp(3rem, 6vw, 4.5rem) 0; }
+      .section--alt { background: var(--bg-2); border-block: 1px solid var(--line); }
+      .section__eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+      .section h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(2rem, 4.5vw, 2.9rem); line-height: 1; letter-spacing: 0.02em; margin: 0.5rem 0 0.6rem; }
+      .section__lead { color: var(--muted); max-width: 40rem; }
+
+      /* facts */
+      .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+      @media (min-width: 820px) { .facts { grid-template-columns: repeat(4, 1fr); } }
+      .fact { background: var(--panel); padding: 1.4rem 1.25rem; }
+      .fact__num { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 4vw, 2.7rem); line-height: 1; color: var(--gold); }
+      .fact__label { margin-top: 0.35rem; font-weight: 600; }
+      .fact__sub { color: var(--muted); font-size: 0.9rem; }
+
+      /* cards */
+      .cards { display: grid; gap: 1rem; margin-top: 2rem; }
+      @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 960px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.35rem; transition: border-color 0.15s ease; }
+      .card:hover { border-color: rgba(245, 197, 24, 0.5); }
+      .card__icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(245, 197, 24, 0.12); color: var(--gold); display: grid; place-items: center; margin-bottom: 0.9rem; }
+      .card__icon .icon { width: 22px; height: 22px; }
+      .card h3 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; letter-spacing: 0.05em; text-transform: uppercase; }
+      .card p { color: var(--muted); font-size: 0.97rem; margin-top: 0.3rem; }
+
+      /* tech columns */
+      .tech { display: grid; gap: 1rem; margin-top: 2rem; }
+      @media (min-width: 860px) { .tech { grid-template-columns: repeat(3, 1fr); } }
+      .tech__col { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: var(--radius); padding: 1.35rem; }
+      .tech__col h3 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.8rem; }
+      .ticks li { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--muted); font-size: 0.97rem; padding: 0.3rem 0; }
+      .ticks .icon { color: var(--gold); margin-top: 0.28em; width: 1em; height: 1em; }
+
+      /* tags */
+      .tags { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.6rem; }
+      .tag { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 0.45rem 0.95rem; font-size: 0.95rem; font-weight: 500; }
+
+      /* two-up */
+      .split { display: grid; gap: 1rem; margin-top: 2rem; }
+      @media (min-width: 860px) { .split { grid-template-columns: 1fr 1fr; } }
+      .box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; }
+      .box h3 { font-family: var(--display); font-weight: 700; font-size: 1.4rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.3rem; }
+      .box > p { color: var(--muted); font-size: 0.97rem; margin-bottom: 0.8rem; }
+
+      /* rates */
+      .rates { display: grid; gap: 1.5rem; align-items: center; background: var(--panel); border: 1px solid rgba(245, 197, 24, 0.35); border-radius: 20px; padding: clamp(1.5rem, 4vw, 2.5rem); margin-top: 2rem; }
+      @media (min-width: 860px) { .rates { grid-template-columns: auto 1fr auto; gap: 2.5rem; } }
+      .rates__price { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 7vw, 4.4rem); line-height: 0.95; color: var(--gold); }
+      .rates__price small { display: block; font-family: var(--font); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+      .rates__price span { font-size: 0.4em; color: var(--text); }
+
+      /* cta */
+      .cta { text-align: center; background: radial-gradient(40rem 18rem at 50% 0%, rgba(245, 197, 24, 0.14), transparent 65%), var(--bg); }
+      .cta .section__lead { margin-inline: auto; }
+      .cta__actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1.6rem; }
+
+      /* footer */
+      .footer { border-top: 1px solid var(--line); background: var(--bg-2); padding: 2.2rem 0; }
+      .footer__inner { display: grid; gap: 1.4rem; }
+      @media (min-width: 860px) { .footer__inner { grid-template-columns: auto 1fr; align-items: center; gap: 3rem; } }
+      .footer__contact { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; color: var(--muted); font-size: 0.95rem; }
+      .footer__contact li { display: flex; align-items: center; gap: 0.5rem; }
+      .footer__contact a { text-decoration: none; }
+      .footer__contact a:hover { color: var(--gold); }
+      .footer__contact .icon { color: var(--gold); }
+      .footer__small { grid-column: 1 / -1; color: #6f6f79; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 1.1rem; }
+
+      @media (max-width: 560px) { .header__phone { display: none; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
       /* ============================================================
-         Mission: warm light band under the navy hero
-         ============================================================ */
-      .mission { background: #fbf6ea; border-bottom: 1px solid #f0e4c6; }
-      .mission__inner { display: flex; align-items: center; gap: 1.25rem; padding-block: clamp(1.75rem, 4.5vw, 2.5rem); }
-      .mission__mark { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; }
-      .mission p { margin: 0; }
-      .mission__line { font-weight: 700; font-size: clamp(1.25rem, 3vw, 1.75rem); color: var(--navy); line-height: 1.25; letter-spacing: -0.02em; }
-      .mission__sub { color: var(--muted); font-size: 1rem; margin-top: 0.35rem !important; }
-
-      /* ============================================================
-         Quick facts: one row of figures split by thin rules
-         ============================================================ */
-      .facts {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        border-top: 1px solid var(--line);
-      }
-      .fact { padding: 1.25rem 1rem 1.25rem 0; border-bottom: 1px solid var(--line); }
-      .fact__num { display: block; font-weight: 700; font-size: clamp(1.75rem, 4.2vw, 2.25rem); letter-spacing: -0.03em; line-height: 1.1; color: var(--navy); }
-      .fact__label { display: block; color: var(--muted); font-size: 1rem; margin-top: 0.25rem; }
-      .fact .icon { width: 2.1rem; height: 2.1rem; color: var(--navy); }
-      @media (min-width: 760px) {
-        .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-        .fact { border-bottom: 0; padding: 1.5rem 1.5rem 1.5rem 0; }
-        .fact + .fact { border-left: 1px solid var(--line); padding-left: 1.5rem; }
-      }
-
-      /* ============================================================
-         Event types: plain list with icons, no boxes
-         ============================================================ */
-      .events {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-        column-gap: 2rem;
-      }
-      .event { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
-      .event .icon { color: var(--blue); }
-      .event h3 { font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
-      .event p { margin: 0.1rem 0 0; font-size: 0.9375rem; color: var(--muted); }
-
-      /* ============================================================
-         Rates, included, booking
-         ============================================================ */
-      .rates__grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
-      @media (min-width: 900px) { .rates__grid { grid-template-columns: 1.3fr 1fr; } }
-      .rates { width: 100%; border-collapse: collapse; }
-      .rates caption { text-align: left; font-weight: 700; font-size: 1.125rem; color: var(--navy); padding-bottom: 0.5rem; }
-      .rates th, .rates td { padding: 0.9rem 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
-      .rates thead + tbody tr:first-child th, .rates caption + tbody tr:first-child th, .rates caption + tbody tr:first-child td { border-top: 1px solid var(--line); }
-      .rates th { font-weight: 600; padding-right: 1rem; }
-      .rates th span { display: block; font-weight: 400; color: var(--muted); font-size: 0.9375rem; }
-      .rates td { text-align: right; font-weight: 700; font-size: 1.25rem; color: var(--navy); white-space: nowrap; }
-      .rates td small { display: block; font-weight: 400; font-size: 0.875rem; color: var(--muted); white-space: normal; }
-      .rates__group th { padding: 1.5rem 0 0.5rem; font-size: 1rem; font-weight: 700; color: var(--navy); }
-      .deposit-note { display: flex; gap: 0.6rem; align-items: flex-start; margin: 1.25rem 0 0; font-size: 1rem; color: var(--muted); }
-      .deposit-note .icon { color: var(--blue); width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; }
-      .deposit-note strong { color: var(--ink); }
-
-      .block-title { font-size: 1.125rem; margin-bottom: 0.5rem; }
-      .checklist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-      .checklist li { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
-      .checklist .icon { color: #17703f; width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; stroke-width: 2.25; }
-      .tag {
-        display: inline-block;
-        font-size: 0.8125rem;
-        font-weight: 600;
-        color: var(--gold-ink);
-        background: #fbf3df;
-        border-radius: 4px;
-        padding: 0.05rem 0.45rem;
-        margin-left: 0.25rem;
-        white-space: nowrap;
-      }
-
-      /* ---------- booking: a real two-step sequence, so it's numbered ---------- */
-      .booking { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
-      .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; counter-reset: step; }
-      @media (min-width: 760px) { .steps { grid-template-columns: 1fr 1fr; gap: 2rem; } }
-      .steps li { position: relative; padding-left: 3rem; counter-increment: step; }
-      .steps li::before {
-        content: counter(step);
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 2rem;
-        height: 2rem;
-        border-radius: 50%;
-        border: 1.5px solid var(--blue);
-        color: var(--blue);
-        font-weight: 700;
-        font-size: 0.9375rem;
-        display: grid;
-        place-items: center;
-      }
-      .steps strong { display: block; color: var(--navy); }
-      .steps p { margin: 0.15rem 0 0; color: var(--muted); }
-
-      /* ============================================================
-         FAQ: hairline accordion
-         ============================================================ */
-      .faq { max-width: 46rem; border-top: 1px solid var(--line); }
-      .faq details { border-bottom: 1px solid var(--line); }
-      .faq summary {
-        list-style: none;
-        cursor: pointer;
-        padding: 1.1rem 3rem 1.1rem 0;
-        position: relative;
-        font-weight: 600;
-        color: var(--navy);
-      }
-      .faq summary:hover { color: var(--blue); }
-      .faq summary::-webkit-details-marker { display: none; }
-      .faq summary::before,
-      .faq summary::after {     /* plus that turns into a minus */
-        content: '';
-        position: absolute;
-        right: 0.35rem;
-        top: 50%;
-        width: 0.85rem;
-        height: 2px;
-        border-radius: 1px;
-        background: var(--blue);
-        transition: transform 0.2s;
-      }
-      .faq summary::after { transform: rotate(90deg); }
-      .faq details[open] summary::after { transform: rotate(0deg); }
-      .faq details > div { padding: 0 0 1.15rem; color: var(--muted); max-width: 40rem; overflow: hidden; }
-      .faq details > div p:last-child { margin-bottom: 0; }
-
-      /* ============================================================
-         Final CTA + footer
-         ============================================================ */
-      .cta__inner { display: grid; gap: 1.5rem; align-items: center; }
-      .cta h2 { margin-bottom: 0.4rem; }
-      .cta p { color: var(--muted); margin: 0; }
-      .cta__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-      @media (min-width: 900px) {
-        .cta__inner { grid-template-columns: 1fr auto; }
-      }
-      @media (max-width: 899px) { .cta__actions .btn { flex: 1 1 12rem; } }
-
-      .footer { padding-block: 2.25rem 2.75rem; font-size: 1rem; }
-      .footer__inner { display: grid; gap: 1.5rem; }
-      .footer__contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-      .footer__contact li { display: flex; gap: 0.6rem; align-items: flex-start; }
-      .footer__contact .icon { color: var(--blue); width: 1.25rem; height: 1.25rem; margin-top: 0.2rem; }
-      .footer__contact a { color: var(--ink); text-decoration-color: rgba(29, 74, 158, 0.35); }
-      .footer__contact a:hover { text-decoration-color: var(--blue); }
-      .footer__small { margin: 0; font-size: 0.8125rem; color: var(--muted); }
-      @media (min-width: 900px) {
-        .footer__inner { grid-template-columns: auto 1fr; align-items: center; column-gap: 3rem; }
-        .footer__contact { grid-auto-flow: column; justify-content: end; gap: 2rem; }
-        .footer__small { grid-column: 1 / -1; }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
-        *, *::before, *::after { transition-duration: 0.001ms !important; }
-        .hero::before { animation: none; }
-      }
-
-      /* ============================================================
-         The rental assistant widget, dressed in club colours
+         CHAT WIDGET THEME (n8n)
          ============================================================ */
       :root {
-        --chat--color-primary: #1d4a9e;
-        --chat--color-primary-shade-50: #183f88;
-        --chat--color-primary-shade-100: #0b1f4d;
-        --chat--color-secondary: #e2b04a;
+        --chat--color-primary: #f5c518;
+        --chat--color-primary-shade-50: #e6b70f;
+        --chat--color-primary-shade-100: #d9a90a;
+        --chat--color-secondary: #f5c518;
         --chat--color-white: #ffffff;
-        --chat--color-light: #f6f7fb;
-        --chat--color-light-shade-50: #eef0f6;
-        --chat--color-light-shade-100: #e3e6ee;
-        --chat--color-medium: #c7ccd8;
-        --chat--color-dark: #141b2d;
-        --chat--color-disabled: #8a91a0;
-        --chat--color-typing: #1d4a9e;
+        --chat--color-light: #17171b;
+        --chat--color-light-shade-50: #1e1e23;
+        --chat--color-light-shade-100: #2a2a31;
+        --chat--color-medium: #3a3a43;
+        --chat--color-dark: #f3f1ea;
+        --chat--color-disabled: #6f6f79;
+        --chat--color-typing: #f5c518;
 
-        --chat--header--background: #0b1f4d;
-        --chat--header--color: #ffffff;
-        --chat--heading--font-size: 1.1rem;
-        --chat--subtitle--color: #b9c7e6;
+        --chat--header--background: #1c1a12;
+        --chat--header--color: #f5c518;
+        --chat--heading--font-size: 1.25rem;
+        --chat--subtitle--color: #a3a3ad;
         --chat--subtitle--font-size: 0.85rem;
 
-        --chat--body--background: #f6f7fb;
-        --chat--message--bot--background: #ffffff;
-        --chat--message--bot--color: #141b2d;
+        --chat--body--background: #111114;
+        --chat--message--bot--background: #1e1e23;
+        --chat--message--bot--color: #f3f1ea;
         --chat--message--bot--border: none;
-        --chat--message--user--background: #1d4a9e;
-        --chat--message--user--color: #ffffff;
+        --chat--message--user--background: #f5c518;
+        --chat--message--user--color: #14120a;
         --chat--message--user--border: none;
         --chat--message--border-radius: 1rem;
         --chat--message--font-size: 1rem;
         --chat--message-line-height: 1.55;
 
-        --chat--textarea--background: #ffffff;
-        --chat--textarea--color: #141b2d;
-        --chat--input--background: #ffffff;
-        --chat--input--text-color: #141b2d;
+        --chat--footer--background: #111114;
+        --chat--footer--color: #f3f1ea;
+        --chat--textarea--background: #1e1e23;
+        --chat--textarea--color: #f3f1ea;
+        --chat--input--background: #1e1e23;
+        --chat--input--text-color: #f3f1ea;
         --chat--input--border: none;
-        --chat--input--placeholder--color: #6b7283;
-        --chat--button--background: #1d4a9e;
-        --chat--button--color: #ffffff;
-        --chat--button--hover--background: #0b1f4d;
+        --chat--input--placeholder--color: #8a8a94;
+        --chat--button--background: #f5c518;
+        --chat--button--color: #14120a;
+        --chat--button--hover--background: #ffd43b;
 
-        --chat--toggle--background: #1d4a9e;
-        --chat--toggle--hover--background: #14306f;
-        --chat--toggle--active--background: #0b1f4d;
-        --chat--toggle--color: #ffffff;
-        --chat--toggle--size: 60px;
+        --chat--toggle--background: #f5c518;
+        --chat--toggle--hover--background: #ffd43b;
+        --chat--toggle--active--background: #d9a90a;
+        --chat--toggle--color: #14120a;
+        --chat--toggle--size: 64px;
 
-        --chat--window--width: 390px;
-        --chat--window--height: 600px;
-        --chat--window--border: none;
+        --chat--window--width: 400px;
+        --chat--window--height: 620px;
+        --chat--window--border: 1px solid rgba(245, 197, 24, 0.35);
         --chat--border-radius: 20px;
         --chat--spacing: 1rem;
       }
 
-      /* The widget ships its own font stack and a 1px light border on the
-         window (the "white line"); the variables don't reach either. */
       #n8n-chat, #n8n-chat * { font-family: var(--font) !important; }
-      #n8n-chat .chat-window {
-        border: 0 !important;
-        border-radius: 20px !important;
-        box-shadow: 0 30px 70px -24px rgba(11, 31, 77, 0.45), 0 4px 14px -6px rgba(11, 31, 77, 0.2) !important;
-      }
-      #n8n-chat .chat-header {
-        position: relative;
-        background: var(--glow) !important;
-        padding: 1.15rem 1.25rem 1.15rem 4.4rem !important;
-      }
-      /* club roundel beside the heading */
-      #n8n-chat .chat-header::before {
-        content: '';
-        position: absolute;
-        left: 1.15rem;
-        top: 50%;
-        width: 2.5rem;
-        height: 2.5rem;
-        transform: translateY(-50%);
-        border-radius: 50%;
-        background: url('assets/optimist/logo-192.webp') center / cover no-repeat;
-        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
-      }
+      #n8n-chat .chat-window { box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(245, 197, 24, 0.15); overflow: hidden; }
+      #n8n-chat .chat-header { border-bottom: 1px solid rgba(245, 197, 24, 0.25); }
       #n8n-chat .chat-heading h1,
-      #n8n-chat .chat-header h1 { font-weight: 800 !important; letter-spacing: -0.015em; margin: 0 !important; }
+      #n8n-chat .chat-header h1 { font-family: var(--display) !important; font-weight: 800 !important; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 !important; }
       #n8n-chat .chat-header p { margin: 0.15rem 0 0 !important; }
-      #n8n-chat .chat-message-from-bot { box-shadow: 0 1px 2px rgba(16, 24, 48, 0.06), 0 4px 12px -6px rgba(16, 24, 48, 0.12); }
-      #n8n-chat .chat-message-from-user { background: linear-gradient(160deg, #2c63c9, #1d4a9e) !important; }
-      #n8n-chat .chat-footer,
-      #n8n-chat .chat-inputs { background: #fff !important; }
-      #n8n-chat .chat-footer { border-top: 1px solid #eef0f6; }
-      #n8n-chat .chat-input textarea { color: #141b2d !important; }
-      #n8n-chat .chat-input-send-button svg path { fill: #1d4a9e !important; }
-      #n8n-chat .chat-input-send-button:disabled svg path { fill: #a5abb8 !important; }
-      #n8n-chat .chat-window-toggle {
-        background: linear-gradient(150deg, #3a76e6, #0b1f4d) !important;
-        box-shadow: 0 14px 30px -10px rgba(11, 31, 77, 0.6);
-      }
+      #n8n-chat .chat-message-from-user { font-weight: 500; }
+      #n8n-chat .chat-message a { color: var(--gold); }
+      #n8n-chat .chat-message-from-user a { color: #14120a; }
+      #n8n-chat .chat-footer, #n8n-chat .chat-inputs { background: #111114 !important; }
+      #n8n-chat .chat-footer { border-top: 1px solid #2a2a31; }
+      #n8n-chat .chat-input textarea { color: #f3f1ea !important; background: #1e1e23 !important; }
+      #n8n-chat .chat-input-send-button svg path { fill: #f5c518 !important; }
+      #n8n-chat .chat-input-send-button:disabled svg path { fill: #55555e !important; }
+      #n8n-chat .chat-window-toggle { box-shadow: 0 10px 30px -6px rgba(245, 197, 24, 0.55); }
+      #n8n-chat .chat-window-toggle svg path { fill: #14120a !important; }
     </style>
   </head>
 
   <body>
-    <a class="skip" href="#main">Skip to main content</a>
-
-    <!-- Icon sprite (Lucide outlines, inlined so nothing extra loads) -->
+    <!-- ==================== ICON SPRITE ==================== -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></symbol>
-      <symbol id="i-rings" viewBox="0 0 24 24"><circle cx="9" cy="14.5" r="5.5" /><circle cx="15" cy="14.5" r="5.5" /><path d="m10 5.5 2-2.5 2 2.5-2 2.5Z" /></symbol>
-      <symbol id="i-cake" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" /><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" /><path d="M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01" /></symbol>
-      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol>
-      <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
-      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></symbol>
-      <symbol id="i-access" viewBox="0 0 24 24"><circle cx="16" cy="4" r="1" /><path d="m18 19 1-7-6 1" /><path d="m5 8 3-3 5.5 3-2.36 3.5" /><path d="M4.24 14.5a5 5 0 0 0 6.88 6" /><path d="M13.76 17.5a5 5 0 0 0-6.88-6" /></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
-      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></symbol>
+      <symbol id="i-glass" viewBox="0 0 24 24"><path d="M8 22h8M12 11v11M5 3h14l-1.5 5a5.7 5.7 0 0 1-11 0Z" /></symbol>
+      <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol>
@@ -530,266 +334,248 @@
 
     <!-- ==================== DEMO BANNER ==================== -->
     <div class="demo-banner" role="note">
-      Demo prepared for the <strong>Optimist Club of Newmarket</strong> by Ascentis Labs.
+      Demo prepared for <strong>Freedom Venue</strong> by Ascentis Labs.
     </div>
 
     <!-- ==================== HEADER ==================== -->
     <header class="header">
       <div class="wrap header__inner">
         <a class="brand" href="#top">
-          <img src="assets/optimist/logo-192.webp" width="40" height="40" alt="" />
-          <span class="brand__name">
-            Optimist Club of Newmarket
-            <span class="brand__sub">Optimist Youth Centre Hall</span>
-          </span>
+          <span class="brand__name">Freedom Venue</span>
+          <span class="brand__sub">Powered by MM Ent. Studio</span>
         </a>
         <div class="header__actions">
-          <a class="header__phone" href="tel:+19058982333">905-898-2333</a>
-          <button class="btn btn--primary btn--small" type="button" data-open-chat>Check your date</button>
+          <a class="header__phone" href="tel:+16476417046">647-641-7046</a>
+          <button class="btn btn--primary btn--small" type="button" data-open-chat>
+            <svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>
+            Ask the concierge
+          </button>
         </div>
       </div>
     </header>
 
-    <main id="main">
-      <!-- ==================== 1. HERO ==================== -->
+    <main>
+      <!-- ==================== 1. HERO + ASK PANEL ==================== -->
       <section class="hero" id="top">
         <div class="wrap hero__grid">
           <div>
-            <h1>Optimist Youth Centre Hall Rentals</h1>
-            <p class="hero__sub">An affordable event space in Newmarket that gives back to the community.</p>
+            <span class="eyebrow">Toronto's Golden Mile</span>
+            <h1>Freedom<br />Venue</h1>
+            <p class="hero__lead">Toronto's premier event space. A 2,200 sq ft industrial smart loft with production-grade sound, 4K visuals and full lighting control.</p>
+            <p class="hero__sub">Ask the concierge anything about the space, check a date, or book a tour. It answers right away, any hour.</p>
             <div class="hero__actions">
               <button class="btn btn--primary" type="button" data-open-chat>
-                <svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg>
-                Check your date
+                <svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>
+                Ask the concierge
               </button>
-              <button class="btn btn--secondary" type="button" data-open-chat>Book a viewing</button>
+              <button class="btn btn--ghost" type="button" data-ask="I'd like to book a tour of the venue.">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg>
+                Book a tour
+              </button>
             </div>
-            <p class="hero__call">Prefer the phone? Call <a href="tel:+19058982333">905-898-2333</a>.</p>
           </div>
-          <div class="hero__photo">
-            <img
-              src="assets/optimist/hall-800.webp"
-              srcset="assets/optimist/hall-800.webp 800w, assets/optimist/hall.webp 1330w"
-              sizes="(min-width: 900px) 50vw, 100vw"
-              width="1330"
-              height="924"
-              fetchpriority="high"
-              alt="The Optimist Youth Centre hall set for a dinner, with round tables and white covered chairs"
-            />
-          </div>
-        </div>
-      </section>
 
-      <!-- ==================== 2. MISSION ==================== -->
-      <section class="mission" aria-label="Our mission">
-        <div class="wrap mission__inner">
-          <img class="mission__mark" src="assets/optimist/logo-192.webp" width="56" height="56" alt="" loading="lazy" />
-          <div>
-            <p class="mission__line">Every rental helps fund youth programs in Newmarket.</p>
-            <p class="mission__sub">The Optimist Club of Newmarket is a nonprofit service club, here since 1949.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 3. QUICK FACTS ==================== -->
-      <section class="section" aria-labelledby="facts-title" style="padding-bottom: 0">
-        <div class="wrap">
-          <h2 id="facts-title">The hall at a glance</h2>
-          <ul class="facts">
-            <li class="fact"><span class="fact__num">250</span><span class="fact__label">seats</span></li>
-            <li class="fact"><span class="fact__num">3,400</span><span class="fact__label">square feet</span></li>
-            <li class="fact"><span class="fact__num">350</span><span class="fact__label">sq ft stage</span></li>
-            <li class="fact">
-              <svg class="icon" aria-hidden="true"><use href="#i-access" /></svg>
-              <span class="fact__label">Wheelchair accessible</span>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- ==================== 4. EVENT TYPES ==================== -->
-      <section class="section" aria-labelledby="events-title">
-        <div class="wrap">
-          <h2 id="events-title">What you can host here</h2>
-          <ul class="events">
-            <li class="event">
-              <svg class="icon" aria-hidden="true"><use href="#i-rings" /></svg>
-              <h3>Wedding receptions</h3>
-            </li>
-            <li class="event">
-              <svg class="icon" aria-hidden="true"><use href="#i-cake" /></svg>
-              <h3>Anniversary and birthday parties</h3>
-            </li>
-            <li class="event">
-              <svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg>
-              <h3>Fundraisers</h3>
-            </li>
-            <li class="event">
-              <svg class="icon" aria-hidden="true"><use href="#i-people" /></svg>
-              <h3>Jack and Jills</h3>
-            </li>
-            <li class="event">
-              <svg class="icon" aria-hidden="true"><use href="#i-briefcase" /></svg>
+          <aside class="ask" aria-labelledby="ask-title">
+            <div class="ask__head">
+              <span class="ask__avatar"><svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg></span>
               <div>
-                <h3>Business meetings</h3>
-                <p>Upstairs room, up to 60</p>
+                <p class="ask__title" id="ask-title">Freedom Venue Concierge</p>
+                <p class="ask__status"><span class="ask__dot"></span> Online now. Replies in seconds.</p>
               </div>
-            </li>
-          </ul>
+            </div>
+            <p class="ask__label">Try asking</p>
+            <div class="ask__chips">
+              <button class="chip" type="button" data-ask="What makes Freedom Venue different from other venues in Toronto?">
+                What makes the space different from other venues?
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+              <button class="chip" type="button" data-ask="How much would it cost to rent the venue for 6 hours?">
+                How much is a 6 hour rental?
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+              <button class="chip" type="button" data-ask="Can you fit 80 guests seated for a birthday party?">
+                Can you seat 80 guests for a birthday?
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+              <button class="chip" type="button" data-ask="Do you provide tables, chairs and catering?">
+                Do you provide tables, chairs and catering?
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+              <button class="chip" type="button" data-ask="Can I book a tour this week?">
+                Can I book a tour this week?
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+            </div>
+            <div class="ask__foot">
+              <button class="btn btn--primary" type="button" data-open-chat>Or type your own question</button>
+            </div>
+            <p class="ask__note">Tours go straight onto the calendar, in the same conversation.</p>
+          </aside>
         </div>
       </section>
 
-      <!-- ==================== 5-7. RATES, INCLUDED, BOOKING ==================== -->
-      <section class="section section--mist" id="rates" aria-labelledby="rates-title">
+      <!-- ==================== 2. AT A GLANCE ==================== -->
+      <section class="section" aria-labelledby="facts-title">
         <div class="wrap">
-          <h2 id="rates-title">Rates</h2>
+          <p class="section__eyebrow">At a glance</p>
+          <h2 id="facts-title">The loft in numbers</h2>
+          <div class="facts" style="margin-top: 1.6rem">
+            <div class="fact"><p class="fact__num">2,200</p><p class="fact__label">Square feet</p><p class="fact__sub">Open-concept industrial loft</p></div>
+            <div class="fact"><p class="fact__num">150</p><p class="fact__label">Guests standing</p><p class="fact__sub">100 mixed, 80 seated</p></div>
+            <div class="fact"><p class="fact__num">7 days</p><p class="fact__label">Open every week</p><p class="fact__sub">9:00 AM to 2:00 AM</p></div>
+            <div class="fact"><p class="fact__num">4.9</p><p class="fact__label">Google rating</p><p class="fact__sub">From 59 reviews</p></div>
+          </div>
+        </div>
+      </section>
 
-          <div class="rates__grid">
-            <div>
-              <table class="rates">
-                <caption>Hall rental</caption>
-                <tbody>
-                  <tr>
-                    <th scope="row">Monday to Thursday<span>Daytime, until 5:00 pm</span></th>
-                    <td>$300</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Friday and Saturday<span>Noon until 2:00 am</span></th>
-                    <td>$700</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Sunday<span>From noon</span></th>
-                    <td>$500</td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr class="rates__group"><th colspan="2" scope="rowgroup">Extras</th></tr>
-                  <tr>
-                    <th scope="row">Round tables (60")<span>Up to 20 tables</span></th>
-                    <td>$5<small>each</small></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Paging/audio system</th>
-                    <td>$25</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p class="deposit-note">
-                <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
-                <span>A <strong>$200 refundable damage deposit</strong> applies to all rentals.</span>
-              </p>
+      <!-- ==================== 3. THE SPACE ==================== -->
+      <section class="section section--alt" aria-labelledby="space-title">
+        <div class="wrap">
+          <p class="section__eyebrow">Amenities and space</p>
+          <h2 id="space-title">Your space, your vision</h2>
+          <p class="section__lead">A blank canvas backed by a decade of audio, visual and lighting production.</p>
+          <div class="cards">
+            <article class="card"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg></div><h3>Blank canvas</h3><p>An open-concept industrial loft you can shape around any event.</p></article>
+            <article class="card"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-glass" /></svg></div><h3>Professional bar</h3><p>A 13 x 7 ft bar with licensed bartenders and mixologists on site.</p></article>
+            <article class="card"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-utensils" /></svg></div><h3>Full kitchenette</h3><p>Kitchen access for catering, food storage and preparation.</p></article>
+            <article class="card"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg></div><h3>VIP lounge</h3><p>A private multi-purpose lounge inside the venue.</p></article>
+            <article class="card"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders" /></svg></div><h3>Control room</h3><p>Plug and play: Mac Mini, iPad and full RGB lighting control.</p></article>
+            <article class="card"><div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor" /></svg></div><h3>4K projection</h3><p>A true 4K projector on a 175 inch theatre screen.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. TECH ==================== -->
+      <section class="section" aria-labelledby="tech-title">
+        <div class="wrap">
+          <p class="section__eyebrow">Tech specifications</p>
+          <h2 id="tech-title">Professional grade equipment</h2>
+          <div class="tech">
+            <div class="tech__col">
+              <h3>Audio</h3>
+              <ul class="ticks">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Mackie 1207 professional mixer</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Thump 215XT powered speakers</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Professional monitor speakers</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Wireless microphone system</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Multi-channel audio interface</li>
+              </ul>
             </div>
-
-            <div>
-              <h3 class="block-title">What's included</h3>
-              <ul class="checklist">
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Rectangular tables and chairs for 250</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Servery and bar area</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Fridge, beverage cooler, freezer and microwave</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>Stove for warming food <span class="tag">Extra cost</span></span></li>
+            <div class="tech__col">
+              <h3>Visuals</h3>
+              <ul class="ticks">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>True 4K projector and 175 inch screen</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>HDMI and wireless casting</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Live streaming</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Multi-camera setup support</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Green screen setup available</li>
+              </ul>
+            </div>
+            <div class="tech__col">
+              <h3>Lighting</h3>
+              <ul class="ticks">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Wireless lighting control</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>LED ambient lighting</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>RGB DJ laser systems</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Haze and fog machines</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>RGB bistro lighting</li>
               </ul>
             </div>
           </div>
-
-          <div class="booking" id="booking">
-            <h3 class="block-title" style="margin-bottom: 1.25rem">Booking and payment</h3>
-            <ol class="steps">
-              <li>
-                <strong>When you book</strong>
-                <p>Pay a $200 deposit, or 50% of the fee for weekday rentals.</p>
-              </li>
-              <li>
-                <strong>30 days before your event</strong>
-                <p>Pay the balance, plus the $200 refundable damage deposit.</p>
-              </li>
-            </ol>
-          </div>
         </div>
       </section>
 
-      <!-- ==================== 8. FAQ ==================== -->
-      <section class="section" id="faq" aria-labelledby="faq-title">
+      <!-- ==================== 5. EVENTS + EXTRAS ==================== -->
+      <section class="section section--alt" aria-labelledby="events-title">
         <div class="wrap">
-          <h2 id="faq-title">Questions</h2>
-          <div class="faq">
-            <details>
-              <summary>Can we serve alcohol?</summary>
-              <div>
-                <p>Yes. The renter needs to obtain a Special Occasion Permit and provide proof of liability insurance.</p>
-              </div>
-            </details>
-            <details>
-              <summary>Is the hall accessible?</summary>
-              <div>
-                <p>Yes. The hall is wheelchair accessible.</p>
-              </div>
-            </details>
-            <details>
-              <summary>Is there a meeting room?</summary>
-              <div>
-                <p>Yes. The upstairs room is available for business meetings of up to 60 people.</p>
-              </div>
-            </details>
-            <details>
-              <summary>How do I hold a date?</summary>
-              <div>
-                <p>
-                  Check your date with our rental assistant, or call 905-898-2333. To book, pay a $200
-                  deposit (or 50% of the fee for weekday rentals). The balance and the $200 damage deposit
-                  are due 30 days before your event.
-                </p>
-              </div>
-            </details>
+          <p class="section__eyebrow">What you can host</p>
+          <h2 id="events-title">Every milestone deserves perfection</h2>
+          <ul class="tags">
+            <li class="tag">Birthday parties</li><li class="tag">Weddings and receptions</li><li class="tag">Anniversaries</li>
+            <li class="tag">Bridal showers</li><li class="tag">Baby showers</li><li class="tag">Corporate events</li>
+            <li class="tag">Concerts and music events</li><li class="tag">Bollywood parties</li><li class="tag">Film and photo shoots</li>
+            <li class="tag">Product launches</li><li class="tag">Graduations</li>
+          </ul>
+          <div class="split">
+            <div class="box">
+              <h3>Tables, chairs and decor</h3>
+              <p>Complete packages so you don't have to source rentals elsewhere.</p>
+              <ul class="ticks">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Rectangle, round and cruiser tables</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Premium linen and centrepieces</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Backdrops and balloon gardens</li>
+              </ul>
+            </div>
+            <div class="box">
+              <h3>Catering services</h3>
+              <p>Curated cultural cuisines, served buffet style.</p>
+              <ul class="ticks">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Chafing dishes and food labelling</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Delivery, pickup and take out</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Cleanup included</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== 9. FINAL CTA ==================== -->
-      <section class="section section--mist cta" aria-labelledby="cta-title">
-        <div class="wrap cta__inner">
-          <div>
-            <h2 id="cta-title">Have questions or want to see the hall?</h2>
-            <p>Our rental assistant can check your date or book a viewing, any time of day.</p>
+      <!-- ==================== 6. RATES ==================== -->
+      <section class="section" id="rates" aria-labelledby="rates-title">
+        <div class="wrap">
+          <p class="section__eyebrow">Rates</p>
+          <h2 id="rates-title">Simple hourly pricing</h2>
+          <div class="rates">
+            <p class="rates__price"><small>Starting from about</small>$250<span> / hour</span></p>
+            <ul class="ticks">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>4 hour minimum booking</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Events can run until 2:00 AM</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Pricing varies by date and event type</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>No payment needed to inquire</li>
+            </ul>
+            <button class="btn btn--primary" type="button" data-ask="Can I get a quote for my event?">Get a quote</button>
           </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. CTA ==================== -->
+      <section class="section section--alt cta" aria-labelledby="cta-title">
+        <div class="wrap">
+          <p class="section__eyebrow">See it for yourself</p>
+          <h2 id="cta-title">Create your unforgettable moment</h2>
+          <p class="section__lead">Check your date, get your questions answered and book a tour in one conversation.</p>
           <div class="cta__actions">
-            <button class="btn btn--primary" type="button" data-open-chat>
+            <button class="btn btn--primary" type="button" data-ask="I'd like to book a tour of the venue.">
               <svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg>
-              Check your date
+              Book a tour
             </button>
-            <a class="btn btn--secondary" href="tel:+19058982333">
-              <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg>
-              905-898-2333
-            </a>
+            <button class="btn btn--ghost" type="button" data-open-chat>Ask a question</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- ==================== 10. FOOTER ==================== -->
+    <!-- ==================== FOOTER ==================== -->
     <footer class="footer">
       <div class="wrap footer__inner">
         <a class="brand" href="#top">
-          <img src="assets/optimist/logo-192.webp" width="40" height="40" alt="" loading="lazy" />
-          <span class="brand__name">
-            Optimist Club of Newmarket
-            <span class="brand__sub">Optimist Youth Centre Hall</span>
-          </span>
+          <span class="brand__name">Freedom Venue</span>
+          <span class="brand__sub">Powered by MM Ent. Studio</span>
         </a>
         <ul class="footer__contact">
           <li>
             <svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>
-            <a href="https://www.google.com/maps/search/?api=1&amp;query=55+Forhan+Ave+Newmarket+ON+L3Y+8X6" target="_blank" rel="noopener">55 Forhan Ave, Newmarket, ON L3Y 8X6</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=117+Manville+Rd+Unit+201+Scarborough+ON+M1L+4J7" target="_blank" rel="noopener">117 Manville Rd, Unit 201, Scarborough, ON M1L 4J7</a>
           </li>
           <li>
             <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg>
-            <a href="tel:+19058982333">905-898-2333</a>
+            <a href="tel:+16476417046">647-641-7046</a>
           </li>
           <li>
             <svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>
-            <a href="mailto:oychallrentals@gmail.com">oychallrentals@gmail.com</a>
+            <a href="mailto:info@freedomvenue.com">info@freedomvenue.com</a>
           </li>
         </ul>
-        <p class="footer__small">Demo page prepared by Ascentis Labs. Not the club's live website.</p>
+        <p class="footer__small">Demo page prepared by Ascentis Labs. Not Freedom Venue's live website.</p>
       </div>
     </footer>
 
@@ -798,11 +584,11 @@
       (function () {
         'use strict';
 
-        /* ---------- rental assistant open buttons ----------
-           Every "Check your date" / "Book a viewing" button opens the chat.
-           If the window is already open we only move focus to its input,
-           so a second click never closes it. Before the widget has loaded
-           the button falls back to the phone number. */
+        /* ---------- concierge open buttons ----------
+           [data-open-chat] opens the chat and focuses its input.
+           [data-ask="..."] opens the chat and sends that question.
+           If the window is already open we never close it. Before the
+           widget has loaded, buttons fall back to the phone number. */
         function chatInput() {
           return document.querySelector('#n8n-chat textarea, .chat-window textarea');
         }
@@ -810,60 +596,42 @@
           var win = document.querySelector('.chat-window');
           return !!(win && win.offsetParent !== null && getComputedStyle(win).display !== 'none');
         }
-
-        document.querySelectorAll('[data-open-chat]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var toggle = document.querySelector('.chat-window-toggle, .chat-window-wrapper > button');
-            if (!toggle) { window.location.href = 'tel:+19058982333'; return; }
-            if (!chatIsOpen()) toggle.click();
+        function openChat(then) {
+          var toggle = document.querySelector('.chat-window-toggle, .chat-window-wrapper > button');
+          if (!toggle) { window.location.href = 'tel:+16476417046'; return; }
+          if (!chatIsOpen()) toggle.click();
+          setTimeout(function () {
+            var input = chatInput();
+            if (input) { input.focus(); if (then) then(input); }
+          }, 300);
+        }
+        function ask(question) {
+          openChat(function (input) {
+            /* Set the value the way the widget's framework expects, then send. */
+            var setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+            setter.call(input, question);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
             setTimeout(function () {
-              var input = chatInput();
-              if (input) input.focus();
-            }, 250);
-          });
-        });
-
-        /* ---------- FAQ: answers slide open and closed ----------
-           <details> snaps open by default. We take over the click, set
-           the open state ourselves and animate the answer's height.
-           Without the Web Animations API, or with reduced motion on,
-           the native snap is left alone. */
-        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduced && 'animate' in Element.prototype) {
-          document.querySelectorAll('.faq details').forEach(function (d) {
-            var summary = d.querySelector('summary');
-            var answer = d.querySelector('summary + div');
-            var running = null;
-
-            summary.addEventListener('click', function (e) {
-              e.preventDefault();
-              if (running) running.cancel();
-
-              if (d.open) {
-                running = answer.animate(
-                  [{ height: answer.offsetHeight + 'px', paddingBottom: '1.15rem', opacity: 1 }, { height: '0px', paddingBottom: '0px', opacity: 0 }],
-                  { duration: 220, easing: 'ease-in' }
-                );
-                running.onfinish = function () { d.open = false; running = null; };
-              } else {
-                d.open = true;
-                running = answer.animate(
-                  [{ height: '0px', paddingBottom: '0px', opacity: 0 }, { height: answer.offsetHeight + 'px', paddingBottom: '1.15rem', opacity: 1 }],
-                  { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-                );
-                running.onfinish = function () { running = null; };
-              }
-            });
+              var send = document.querySelector('#n8n-chat .chat-input-send-button');
+              if (send && !send.disabled) send.click();
+            }, 120);
           });
         }
+
+        document.querySelectorAll('[data-open-chat]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openChat(); });
+        });
+        document.querySelectorAll('[data-ask]').forEach(function (btn) {
+          btn.addEventListener('click', function () { ask(btn.getAttribute('data-ask')); });
+        });
       })();
     </script>
 
     <!-- ============================================================
          CHAT WIDGET EMBED (n8n)
-         Replace or edit this block to change the rental assistant.
+         Replace or edit this block to change the concierge.
          The stylesheet link in <head> and the --chat-- variables in
-         the <style> block theme it to the club's colours.
+         the <style> block theme it to the venue's colours.
          ============================================================ -->
     <script type="module">
       import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat@1.29.1/dist/chat.bundle.es.js';
@@ -872,13 +640,13 @@
         webhookUrl:
           'https://primary-production-4bb5.up.railway.app/webhook/c738c672-4f9b-4bcb-9efa-cda7206ca4f3/chat',
         initialMessages: [
-          'Hi, welcome to the Optimist Club of Newmarket.',
-          'Ask me anything about the club, our youth programs, or renting the hall.'
+          'Hi, welcome to Freedom Venue.',
+          'Ask me about the space, pricing or your date, or I can book you a tour right now.'
         ],
         i18n: {
           en: {
-            title: 'Optimist Club of Newmarket',
-            subtitle: 'Ask about the club or the hall',
+            title: 'Freedom Venue Concierge',
+            subtitle: 'Ask anything or book a tour',
             inputPlaceholder: 'Type your question here',
             getStarted: 'New conversation'
           }
