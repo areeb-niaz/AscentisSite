@@ -25,6 +25,8 @@
     font-family: 'Space Grotesk', system-ui, sans-serif;
     overflow: hidden;
   }
+  body.live { user-select: none; -webkit-user-select: none; }
+  body.live main { touch-action: none; }
 
   /* Two stacked layers so wallpapers crossfade */
   .bg {
@@ -33,6 +35,11 @@
     opacity: 0; transition: opacity 1.2s ease;
   }
   .bg.show { opacity: 1; }
+  /* Live background: a WebGL canvas with film grain over it */
+  #live, #camp, .grain { position: fixed; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+  #live, #camp { inset: 0; width: 100%; height: 100%; }
+  .grain { inset: -128px; background-size: 400px; will-change: transform; } /* tile is 256px: stretching it makes the specks bigger and softer */
+  body.live #live, body.live.aurora #camp { opacity: 1; } /* the grain's opacity is set per background in applyBackground */
   .shade { position: fixed; inset: 0; background: rgba(0,0,0,0.18); }
 
   main {
@@ -104,7 +111,9 @@
   #greeting { font-size: 15px; opacity: 0.9; }
   #tools { bottom: 20px; right: 20px; display: flex; gap: 4px; }
   #tools .icon { width: 36px; height: 36px; opacity: 0.85; }
-  #tools .icon:hover { opacity: 1; }
+  #tools .icon:hover, #tools .icon.on { opacity: 1; }
+  #tools .icon[data-bg]:not(.on) { opacity: 0.5; }
+  #tools .icon[data-bg]:not(.on):hover { opacity: 1; }
   #tools .icon svg { width: 24px; height: 24px; }
   @media (max-width: 600px) {
     #clock { top: 16px; left: 16px; } #weather { top: 16px; right: 16px; }
@@ -160,6 +169,7 @@
     font-family: inherit;
   }
   dialog::backdrop { background: rgba(0,0,0,0.4); }
+  body.live #settings::backdrop { background: transparent; } /* so background changes can be judged properly */
   dialog h2 { font-size: 18px; margin-bottom: 16px; }
   dialog h3 { font-size: 13px; font-weight: 500; opacity: 0.65; margin: 20px 0 10px; text-transform: lowercase; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
@@ -171,6 +181,9 @@
   }
   .row select { width: auto; }
   .row select option { background: #22222c; }
+  .row[hidden] { display: none; }
+  .row input[type=range] { width: 130px; accent-color: #fff; cursor: pointer; }
+  .row output { min-width: 26px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
   .row input[type=checkbox] { width: 18px; height: 18px; }
   .mini {
     font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -366,6 +379,9 @@
 <body>
   <div class="bg" id="bgA"></div>
   <div class="bg" id="bgB"></div>
+  <canvas id="live"></canvas>
+  <canvas id="camp"></canvas>
+  <div class="grain" id="grain"></div>
   <div class="shade"></div>
 
   <main>
@@ -401,7 +417,13 @@
   <div id="clock" class="corner fadeable"><div class="big" id="clockTime"></div><div id="greeting"></div></div>
   <div id="weather" class="corner fadeable"></div>
   <div id="tools" class="corner fadeable">
-    <button class="icon" id="nextWall" title="Next wallpaper (N)">
+    <button class="icon" data-bg="lava" title="Lava lamp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5L18 16H6zM7.5 16 6 21.5h12L16.5 16"/><circle cx="12" cy="11" r="1.5" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="icon" data-bg="aurora" title="Aurora">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9c3.2-5 6.3 4 9.5 0s6.3 4 9.5-1M2.5 17c3.2-5 6.3 4 9.5 0s6.3 4 9.5-1"/></svg>
+    </button>
+    <button class="icon" data-bg="wall" id="nextWall" title="Wallpapers / next wallpaper (N)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>
     </button>
     <button class="icon" id="fullscreen" title="Fullscreen (F)">
@@ -432,6 +454,18 @@
         <span class="inline"><button type="button" class="mini" id="testGoal" title="Preview the celebration">💸</button><input type="number" id="sGoal" min="1" max="30"></span>
       </div>
       <div class="row"><label for="sFocus">Focus mode while running</label><input type="checkbox" id="sFocus"></div>
+      <div class="row">
+        <label for="sBg">Background</label>
+        <select id="sBg">
+          <option value="wall">wallpapers</option>
+          <option value="lava">lava lamp</option>
+          <option value="aurora">aurora</option>
+        </select>
+      </div>
+      <div class="row" id="noiseRow">
+        <label for="sNoise" id="noiseLabel">Noise</label>
+        <span class="inline"><input type="range" id="sNoise" min="0" max="100"><output id="noiseVal" for="sNoise"></output></span>
+      </div>
       <div class="row">
         <label for="sChime">Chime</label>
         <span class="inline">
@@ -483,7 +517,8 @@
 
   const DEFAULTS = {
     pomodoro: 25, short: 5, long: 15, every: 4, auto: true,
-    goal: 4, focus: true, chime: 'bells',
+    goal: 4, focus: true, chime: 'bells', bg: 'wall',
+    grain: { lava: 5, aurora: 5 }, // noise strength out of 100, 0 turns it off
   };
 
   const GREETINGS = {
@@ -593,6 +628,462 @@
     showWallpaper(wallIndex);
   }
 
+  // ---- Live backgrounds (drawn on the graphics card, no files) ----
+  const LIVE = ['lava', 'aurora'];
+  // Per mode: backdrop, main color, second color, highlight
+  const LIVE_COLORS = {
+    lava: { // all warm: red and amber, then pink and peach, then wine and orange
+      pomodoro: ['#1a0503', '#e62a0c', '#b80f3c', '#ff7a12'],
+      short:    ['#1c0612', '#ff4a68', '#c02a86', '#ff8c5e'],
+      long:     ['#130417', '#b51a5c', '#6f1f96', '#ff7a33'],
+    },
+    aurora: {
+      pomodoro: ['#020d10', '#06a866', '#0a6f9e', '#6dffa0'],
+      short:    ['#14050f', '#e0364a', '#9a2285', '#ff8426'],
+      long:     ['#040720', '#2f5bf0', '#7a30dc', '#5fe0ff'],
+    },
+  };
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const livePalette = () => LIVE_COLORS[LIVE[Math.round(live.scene)]][mode].flatMap(hexRgb);
+
+  const LIVE_SHADER = `
+    precision highp float;
+    uniform vec2 uRes;
+    uniform float uTime, uScene, uEnergy, uBurst;
+    uniform vec3 uCol[4];
+    uniform vec3 uBlob[9];
+    uniform vec3 uTap; // x, y, glow
+    uniform vec2 uFirePos;
+    uniform vec3 uFire; // time, size, stoke
+
+    float hash(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+                 mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+    }
+    float fbm(vec2 p) {
+      return noise(p) * 0.55 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.3 + 3.1) * 0.15;
+    }
+
+    // Blobs that rise, sink and merge. p: y runs -1..1, x is wider by the aspect ratio
+    vec3 lava(vec2 p) {
+      vec2 q = p;
+      q.x += 0.16 * (noise(p * 1.3 + vec2(0.0, -uTime * 0.12)) - 0.5);
+      q.y += 0.22 * (noise(p * 1.1 + vec2(9.0, uTime * 0.08)) - 0.5);
+      float field = 0.0, tint = 0.0, under = 0.0;
+      for (int i = 0; i < 9; i++) {
+        vec2 d = (q - uBlob[i].xy) * vec2(1.0, 0.82);
+        float w = uBlob[i].z * uBlob[i].z / (dot(d, d) + 0.012);
+        field += w;
+        tint += w * mod(float(i), 3.0) * 0.5;
+        under -= w * dot(d, vec2(0.35, 0.94)) / uBlob[i].z; // how far toward the blob's underside
+      }
+      tint /= field;
+      under /= field;
+      float body = smoothstep(0.85, 1.45, field);
+      vec3 wax = mix(uCol[1], uCol[2], smoothstep(0.2, 0.8, tint));
+      // Lit from below, like the bulb in the base
+      float heat = clamp(0.5 - p.y * 0.5, 0.0, 1.0);
+      vec3 col = uCol[0] * (1.0 + heat) + wax * 0.16 * smoothstep(0.1, 0.9, field);
+      float lit = smoothstep(-0.75, 1.0, under);
+      vec3 skin = wax * (0.45 + 1.25 * lit);
+      skin = mix(skin, uCol[3] * 1.25, smoothstep(0.35, 1.0, lit) * (0.45 + 0.45 * heat));
+      col = mix(col, skin, body);
+      vec2 tap = p - uTap.xy;
+      col += uCol[3] * uTap.z * exp(-dot(tap, tap) * 7.0);
+      return col;
+    }
+
+    // Flame and its glow. The silhouettes in front are drawn separately (drawCamp)
+    vec3 campfire(vec3 col, vec2 p) {
+      float t = uFire.x, size = uFire.y, fit = clamp(uRes.x / uRes.y * 0.8, 0.45, 1.0);
+      vec2 f = (p - uFirePos) / fit;
+      float flicker = (0.8 + 0.4 * (noise(vec2(t * 2.6, 1.0)) * 0.7 + noise(vec2(t * 7.0, 5.0)) * 0.3)) * (0.55 + 0.6 * size + uFire.z * 0.4);
+
+      // Light hanging in the smoke and on the horizon
+      vec2 g = f - vec2(0.0, 0.1);
+      float near = length(g), low = length(g * vec2(0.55, 1.25));
+      col += (vec3(1.0, 0.42, 0.12) * 0.42 * exp(-near * 6.5) + vec3(0.8, 0.2, 0.08) * 0.2 * exp(-low * 2.8)) * flicker;
+
+      float tall = 0.3 * size * (1.0 + uFire.z * 0.4);
+      vec2 q = f / tall;
+      if (q.y > -0.3 && q.y < 2.0 && abs(q.x) < 1.2) {
+        float up = max(q.y, 0.0);
+        float bend = fbm(vec2(q.x * 1.6 + 3.0, q.y * 1.3 - t * 1.3)) - 0.5;
+        float lick = fbm(vec2(q.x * 4.2, q.y * 2.2 - t * 2.4) + bend);
+        float x = q.x + bend * 0.7 * up;
+        float edge = 0.33 * (1.0 - 0.62 * up) + (lick - 0.5) * (0.32 + 0.34 * up);
+        float heat = clamp((edge - length(vec2(x, max(q.y - 0.12, 0.0) * 0.16))) * 4.0, 0.0, 1.0);
+        heat *= smoothstep(1.4, 0.75, q.y);
+        col += vec3(2.4 * heat, 1.5 * pow(heat, 2.0), 0.75 * pow(heat, 4.5));
+      }
+
+      for (int i = 0; i < 12; i++) {
+        float k = float(i), seed = hash(vec2(k, 4.2));
+        float life = fract(t * (0.12 + 0.1 * seed) + seed * 9.0);
+        vec2 at = vec2((seed - 0.5) * 0.08 + sin(t * 1.1 + k * 2.3) * 0.06 * life + 0.14 * life * life * sin(k * 4.0),
+                       0.1 + life * (0.35 + 0.5 * seed) * (0.8 + 0.3 * size + 0.4 * uFire.z));
+        vec2 d = f - at;
+        float on = i < 7 ? 1.0 : uFire.z; // extra sparks when stoked
+        col += vec3(2.2, 0.85, 0.2) * exp(-dot(d, d) * 60000.0) * (1.0 - life) * smoothstep(0.0, 0.1, life) * on;
+      }
+      return col;
+    }
+
+    // One star per grid cell at most: density and size vary by layer
+    vec3 stars(vec2 p, float scale, float keep, float r) {
+      vec2 cell = p * scale, id = floor(cell);
+      float seed = hash(id + 3.7);
+      vec2 off = vec2(hash(id + 1.1), hash(id + 8.4)) * 0.8 + 0.1;
+      float glow = exp(-pow(length(fract(cell) - off) / r, 2.0));
+      vec3 tint = mix(vec3(1.0, 0.72, 0.45), vec3(0.65, 0.8, 1.0), step(0.3, hash(id + 5.9)));
+      return tint * glow * step(keep, seed) * (0.35 + 0.65 * hash(id + 2.2)) * (0.7 + 0.3 * sin(uTime * 1.5 + seed * 400.0));
+    }
+
+    // Curtains with a crisp lower edge    // Curtains with a crisp lower edge, fading upward, broken into vertical rays
+    vec3 aurora(vec2 p) {
+      float h = p.y * 0.5 + 0.5;
+      vec3 col = mix(uCol[0] * 1.9 + uCol[2] * 0.07, uCol[0] * 0.6, h);
+      col += (stars(p, 46.0, 0.74, 0.08) * 0.8 + stars(p + 3.1, 13.0, 0.8, 0.05) * 1.6) * smoothstep(0.0, 0.6, h);
+
+      for (int i = 0; i < 3; i++) {
+        float k = float(i);
+        float x = p.x * (0.75 + 0.22 * k) + k * 5.3;
+        float sway = fbm(vec2(x * 0.75 + uTime * 0.05, uTime * 0.07 + k * 9.0));
+        float base = -0.62 + 0.34 * k + (sway - 0.5) * 1.5;
+        float d = p.y - base;
+        float rays = fbm(vec2(x * 5.0 + sway * 7.0, uTime * 0.16 + k * 4.0));
+        float fine = noise(vec2(x * 24.0 + sway * 26.0, uTime * 0.3 + k));
+        float tall = 0.35 + 0.75 * rays;
+        float light = smoothstep(-0.07, 0.05, d) * exp(-max(d, 0.0) / tall * 1.7);
+        light *= 0.35 + 0.85 * rays * rays * 2.0 + 0.2 * fine;
+        light *= smoothstep(0.2, 0.6, fbm(vec2(x * 0.6 - uTime * 0.04, k * 3.0 + uTime * 0.03)));
+        vec3 c = mix(mix(uCol[3], uCol[1] * 1.3, smoothstep(0.0, 0.22, d)), uCol[2] * 1.25, smoothstep(0.2, 1.0, d));
+        col += c * light * (0.9 - 0.18 * k);
+      }
+
+      float ridge = -0.8 + 0.2 * fbm(vec2(p.x * 1.6 + 4.0, 2.0)) + 0.035 * noise(vec2(p.x * 9.0, 5.0));
+      col = mix(col, uCol[0] * 0.3, smoothstep(0.012, -0.012, p.y - ridge));
+      return campfire(col, p);
+    }
+
+    void main() {
+      vec2 p = (gl_FragCoord.xy * 2.0 - uRes) / uRes.y;
+      vec3 col;
+      if (uScene < 0.5) col = lava(p); else col = aurora(p);
+      col *= smoothstep(0.0, 1.0, abs(uScene * 2.0 - 1.0)); // switching fades through dark
+      float ring = length(p) - (1.0 - uBurst) * 2.6;
+      col = col * uEnergy + uCol[3] * uBurst * (0.18 + 0.7 * exp(-ring * ring * 14.0));
+      col *= 1.0 - 0.14 * dot(p, p) * 0.4;
+      col = 1.0 - exp(-col * 1.35);
+      col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 1.35); // keep colors rich
+      col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 170.0; // hides banding in dark gradients
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }`;
+
+  const live = {
+    gl: null, u: null, raf: 0, last: 0,
+    time: 40, speed: 0.3, energy: 0.8, burst: 0,
+    scene: 0, target: 0, frame: 0, colors: null, blobs: new Float32Array(27),
+    push: Array.from({ length: 9 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 })), // how far each blob is off its path
+    fireTime: 0, stoke: 0, // campfire in the aurora scene
+    hold: null, tap: { x: 0, y: 0, glow: 0 },
+  };
+  let liveOn = false;
+  let grainDraft = null; // unsaved slider values while the settings dialog is open
+
+  function initLive() {
+    const gl = $('live').getContext('webgl', { alpha: false, antialias: false, depth: false });
+    if (!gl) return false;
+    const prog = gl.createProgram();
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }'],
+      [gl.FRAGMENT_SHADER, LIVE_SHADER],
+    ]) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      gl.attachShader(prog, sh);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('Live background failed to compile', gl.getAttachedShaders(prog).map(sh => gl.getShaderInfoLog(sh)));
+      return false;
+    }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    live.u = Object.fromEntries(['uRes', 'uTime', 'uScene', 'uEnergy', 'uBurst', 'uCol', 'uBlob', 'uTap', 'uFirePos', 'uFire']
+      .map(n => [n, gl.getUniformLocation(prog, n)]));
+    live.gl = gl;
+    return true;
+  }
+
+  // One tile of random specks, nudged around every few frames so it flickers like film
+  function makeGrain() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const ctx = c.getContext('2d'), img = ctx.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = (Math.random() + Math.random() + Math.random()) / 1.5 - 1; // mostly faint, few strong
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v < 0 ? 0 : 255;
+      img.data[i + 3] = Math.abs(v) * 100 * (v < 0 ? 1 : 0.45); // light specks show up more on dark areas
+    }
+    ctx.putImageData(img, 0, 0);
+    $('grain').style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
+  function sizeLive() {
+    // Soft shapes don't need full resolution; the grain on top stays sharp
+    const c = $('live'), scale = Math.min(1, 1600 / Math.max(innerWidth, innerHeight));
+    const w = Math.max(1, Math.round(innerWidth * scale)), h = Math.max(1, Math.round(innerHeight * scale));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const key = `${innerWidth}x${innerHeight}@${devicePixelRatio}`;
+    if (live.campKey !== key) { live.campKey = key; drawCamp(); }
+  }
+
+  // Aurora foreground: ground, grass and pines as plain silhouettes, at full screen
+  // resolution. Same coordinates as the shader (y from -1 to 1). Only redrawn on resize.
+  function drawCamp() {
+    const c = $('camp'), dpr = devicePixelRatio || 1;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    const ctx = c.getContext('2d'), wide = innerWidth / innerHeight, fit = campFit();
+    const unit = c.height / 2, fire = firePos();
+    ctx.setTransform(unit, 0, 0, -unit, wide * unit, unit);
+    ctx.fillStyle = ctx.strokeStyle = '#020305';
+    ctx.lineCap = ctx.lineJoin = 'round';
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const groundAt = x => fire.y - 0.012 + 0.018 * Math.sin((x - fire.x) * 1.9) + 0.008 * Math.sin((x - fire.x) * 5.3);
+
+    ctx.beginPath();
+    ctx.moveTo(-wide - 0.1, -1.1);
+    for (let x = -wide - 0.1; x <= wide + 0.1; x += 0.01) ctx.lineTo(x, groundAt(x));
+    ctx.lineTo(wide + 0.1, -1.1);
+    ctx.fill();
+
+    const blade = (x, h, lean, w) => {
+      const y = groundAt(x) - 0.01;
+      ctx.beginPath();
+      ctx.moveTo(x - w, y);
+      ctx.quadraticCurveTo(x, y + h * 0.6, x + lean, y + h);
+      ctx.quadraticCurveTo(x + w, y + h * 0.6, x + w, y);
+      ctx.fill();
+    };
+    for (let x = -wide; x < wide; x += 0.007) blade(x + rnd() * 0.006, 0.014 + rnd() * 0.016, (rnd() - 0.5) * 0.014, 0.002);
+    const tuft = (x, size) => {
+      for (let i = 0; i < 46; i++) {
+        const at = (rnd() + rnd() - 1) * size * 0.75;
+        blade(x + at, size * (0.45 + rnd() * 0.6) * (1 - Math.abs(at) / size * 0.6), at * 0.7 + (rnd() - 0.5) * size * 0.35, 0.0022);
+      }
+    };
+    [[-0.47, 0.1], [0.72, 0.075], [1.15, 0.06]].forEach(([dx, size]) => tuft(fire.x + dx * fit, size * fit));
+    tuft(wide * 0.45, 0.07 * fit);
+
+    // Pines grown branch by branch: uneven boughs that droop more lower down, fringed with needles
+    const pine = (x, h) => {
+      const base = groundAt(x) - 0.02, lean = (rnd() - 0.5) * 0.03 * h;
+      const trunkX = k => x + lean * (1 - k) + Math.sin(k * 5 + x * 9) * h * 0.003; // k: 0 at the tip, 1 at the base
+      ctx.beginPath();
+      ctx.moveTo(trunkX(0), base + h);
+      ctx.lineTo(x + h * 0.013, base); ctx.lineTo(x - h * 0.013, base);
+      ctx.fill();
+
+      const boughs = new Path2D(), needles = new Path2D();
+      let gap = 1;
+      for (let k = 0.03; k < 0.94; k += 0.008 + 0.012 * k * rnd()) {
+        if (rnd() < 0.14) gap = 0.45 + rnd() * 0.4; else gap += (1 - gap) * 0.4; // the odd sparse patch
+        for (const side of [-1, 1, -1, 1]) {
+          const len = h * (0.004 + 0.27 * Math.pow(k, 0.95) * (1 - 0.35 * k * k)) * (0.3 + 0.75 * rnd()) * gap;
+          const x0 = trunkX(k), y0 = base + h * (1 - k + 0.012 * rnd()), tilt = (rnd() - 0.5) * 0.45;
+          const rise = -len * (0.1 + 0.75 * k + tilt), drop = -len * (0.1 + 0.3 * k); // sag, then lift at the tip
+          const at = u => [x0 + side * len * u, y0 + rise * u - drop * u * u];
+          // a tapering bough: thick foliage near the trunk, thin at the tip
+          const fat = Math.min(h * 0.013, len * 0.22), [mx, my] = at(0.5), [tx, ty] = at(1);
+          boughs.moveTo(x0, y0 + fat * 0.4);
+          boughs.quadraticCurveTo(mx, my + fat * 0.3, tx, ty);
+          boughs.quadraticCurveTo(mx, my - fat, x0, y0 - fat * 1.6);
+          const n = Math.max(3, Math.round(len / h * 110));
+          for (let i = 0; i <= n; i++) {
+            const u = i / n, [nx, ny] = at(u), l = h * (0.007 + 0.013 * rnd()) * (1.2 - 0.75 * u) * Math.min(1, 0.25 + k * 3);
+            needles.moveTo(nx, ny);
+            needles.lineTo(nx + side * l * (0.3 + 0.6 * rnd()), ny - l * (0.5 + 0.6 * rnd()));
+            if (rnd() < 0.3) { needles.moveTo(nx, ny); needles.lineTo(nx + side * l * 0.8, ny + l * 0.35); }
+          }
+        }
+      }
+      ctx.fill(boughs);
+      ctx.lineWidth = Math.max(h * 0.003, 0.9 / unit); ctx.stroke(needles);
+    };
+    [[0.02, 0.95], [0.2, 0.72], [0.33, 0.86], [0.5, 0.42]].forEach(([d, h]) => pine(-wide + d * fit, h * fit));
+    [[0.0, 1.05], [0.17, 0.8], [0.35, 0.62], [0.47, 0.7], [0.66, 0.4]].forEach(([d, h]) => pine(wide - d * fit, h * fit));
+
+    // Low stones around the fire, hiding its base
+    for (let i = -4; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(fire.x + i * 0.021 * fit, groundAt(fire.x) + 0.004, 0.017 * fit, (0.013 + rnd() * 0.008) * fit, 0, 0, 7);
+      ctx.fill();
+    }
+  }
+
+  // Lava lamp touch: a click shoves nearby blobs away, holding gathers them at the cursor.
+  // Afterwards they ooze back to their usual paths.
+  function moveBlobs(dt) {
+    const { hold, tap, blobs } = live;
+    const pulling = hold && performance.now() - hold.since > 180;
+    tap.glow += ((pulling ? 0.3 : 0) - tap.glow) * (1 - Math.exp(-dt / 0.45));
+    live.push.forEach((b, i) => {
+      let ax = -b.x * 1.1, ay = -b.y * 1.1;
+      if (pulling) {
+        ax += (hold.x - blobs[i * 3]) * 5;
+        ay += (hold.y - blobs[i * 3 + 1]) * 5;
+      }
+      const drag = Math.exp(-dt * (pulling ? 3.2 : 1.5));
+      b.vx = (b.vx + ax * dt) * drag;
+      b.vy = (b.vy + ay * dt) * drag;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    });
+  }
+
+  function shoveBlobs(x, y) {
+    live.push.forEach((b, i) => {
+      const dx = live.blobs[i * 3] - x, dy = live.blobs[i * 3 + 1] - y, dist = Math.hypot(dx, dy) || 0.01;
+      const force = 1.5 * Math.exp(-dist * dist / 0.7);
+      b.vx += dx / dist * force;
+      b.vy += dy / dist * force;
+      // Cap it so clicking fast can't fling everything off screen
+      const over = Math.hypot(b.vx, b.vy) / 1.5;
+      if (over > 1) { b.vx /= over; b.vy /= over; }
+    });
+    live.tap = { x, y, glow: 0.7 };
+  }
+
+  const livePoint = e => ({ x: (e.clientX * 2 - innerWidth) / innerHeight, y: 1 - e.clientY * 2 / innerHeight });
+  // Just right of the left-hand pines, whatever the window shape
+  const campFit = () => Math.min(1, Math.max(0.45, innerWidth / innerHeight * 0.8)); // smaller camp on narrow screens
+  const firePos = () => ({ x: -innerWidth / innerHeight + 0.97 * campFit(), y: -0.8 });
+  document.addEventListener('pointerdown', e => {
+    if (!liveOn || live.target !== 1 || e.target.closest('button, input, dialog, .todo-top')) return;
+    const at = livePoint(e), fire = firePos();
+    if (Math.hypot(at.x - fire.x, at.y - fire.y - 0.12) < 0.28) live.stoke = 1; // click the fire to stoke it
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!liveOn || live.target !== 0 || e.button !== 0 || e.target.closest('button, input, dialog, .todo-top')) return;
+    live.hold = { ...livePoint(e), since: performance.now() };
+    Object.assign(live.tap, livePoint(e));
+  });
+  document.addEventListener('pointermove', e => {
+    if (!live.hold) return;
+    Object.assign(live.hold, livePoint(e));
+    Object.assign(live.tap, livePoint(e));
+  });
+  document.addEventListener('pointerup', () => {
+    const h = live.hold;
+    live.hold = null;
+    if (h && performance.now() - h.since <= 180) shoveBlobs(h.x, h.y);
+  });
+  ['pointercancel', 'blur'].forEach(ev => window.addEventListener(ev, () => { live.hold = null; }));
+
+  function drawLive(now) {
+    live.raf = requestAnimationFrame(drawLive);
+    if (now - live.last < 31) return; // about 30 frames a second
+    const dt = Math.min(0.1, (now - live.last) / 1000);
+    live.last = now;
+
+    // Follow the timer: drifts when paused, builds through a pomodoro, speeds up in the final minute
+    const total = settings[mode] * 60;
+    const left = endAt ? Math.max(0, (endAt - Date.now()) / 1000) : remaining;
+    const progress = Math.min(1, Math.max(0, 1 - left / total));
+    const final = document.body.classList.contains('final');
+    const speed = !endAt ? 0.3 : final ? 2 : mode === 'pomodoro' ? 1 : 0.75;
+    const energy = mode !== 'pomodoro' ? 0.9
+      : 0.72 + 0.33 * progress + (final ? 0.18 + 0.08 * Math.sin(now / 320) : 0);
+    const ease = s => 1 - Math.exp(-dt / s);
+    live.speed += (speed - live.speed) * ease(1.2);
+    live.energy += (energy - live.energy) * ease(1);
+    live.burst = live.burst < 0.005 ? 0 : live.burst * Math.exp(-dt / 1.3);
+    const gap = live.target - live.scene, before = Math.round(live.scene);
+    live.scene += Math.sign(gap) * Math.min(Math.abs(gap), dt / 1.5);
+    // The fire keeps crackling even when paused, and grows as the pomodoro goes on
+    live.fireTime += dt * (0.7 + 0.3 * Math.min(1.5, live.speed));
+    live.stoke *= Math.exp(-dt / 1.6);
+    const palette = livePalette();
+    if (Math.round(live.scene) !== before) live.colors = palette; // swap colors while it's dark
+    live.colors = live.colors.map((c, i) => c + (palette[i] - c) * ease(1.4));
+    live.time += dt * live.speed;
+
+    sizeLive();
+    const { gl, u, blobs, time: t } = live, c = $('live'), aspect = c.width / c.height;
+    const fit = Math.min(1.1, 0.55 + aspect * 0.3); // smaller blobs on narrow screens
+    moveBlobs(dt);
+    for (let i = 0; i < 9; i++) {
+      const pace = 0.1 + (i * 0.37 % 1) * 0.09, seed = i * 2.4;
+      blobs[i * 3] = ((i + 0.5) / 9 * 2 - 1) * aspect * 0.95 + Math.sin(t * pace * 0.7 + seed * 3) * 0.28 + live.push[i].x;
+      blobs[i * 3 + 1] = Math.sin(t * pace + seed) * 1.1 + live.push[i].y;
+      blobs[i * 3 + 2] = (0.17 + (i * 0.618 % 1) * 0.19 + 0.02 * Math.sin(t * 0.3 + seed)) * fit;
+    }
+    gl.viewport(0, 0, c.width, c.height);
+    gl.uniform2f(u.uRes, c.width, c.height);
+    gl.uniform1f(u.uTime, t);
+    gl.uniform1f(u.uScene, live.scene);
+    gl.uniform1f(u.uEnergy, live.energy);
+    gl.uniform1f(u.uBurst, live.burst);
+    gl.uniform3fv(u.uCol, live.colors);
+    gl.uniform3fv(u.uBlob, blobs);
+    const fire = firePos();
+    gl.uniform2f(u.uFirePos, fire.x, fire.y);
+    gl.uniform3f(u.uFire, live.fireTime, 0.2 + live.energy * 0.85, Math.min(1.2, live.stoke + live.burst));
+    gl.uniform3f(u.uTap, live.tap.x, live.tap.y, live.tap.glow);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    if (++live.frame % 3 === 0) {
+      $('grain').style.transform = `translate(${Math.random() * 120 | 0}px, ${Math.random() * 120 | 0}px)`;
+    }
+  }
+
+  // bg: 'wall', 'lava' or 'aurora'. Falls back to wallpapers if WebGL isn't available
+  function applyBackground(bg) {
+    const wasOn = liveOn;
+    liveOn = LIVE.includes(bg) && (!!live.gl || initLive());
+    document.body.classList.toggle('live', liveOn);
+    document.body.classList.toggle('aurora', liveOn && bg === 'aurora');
+    $('grain').style.opacity = liveOn ? (grainDraft || settings.grain)[bg] / 100 : 0;
+    document.querySelectorAll('#tools [data-bg]').forEach(b => b.classList.toggle('on', b.dataset.bg === (liveOn ? bg : 'wall')));
+    if (liveOn) {
+      live.target = LIVE.indexOf(bg);
+      if (!wasOn) { live.scene = live.target; live.colors = livePalette(); }
+      if (!$('grain').style.backgroundImage) makeGrain();
+      if (!live.raf) live.raf = requestAnimationFrame(drawLive);
+    } else {
+      cancelAnimationFrame(live.raf);
+      live.raf = 0;
+      if (!document.querySelector('.bg.show')) showWallpaper(wallIndex);
+    }
+  }
+
+  // Graphics driver resets wipe the canvas; rebuild it when the browser hands it back
+  $('live').addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(live.raf); live.raf = 0; live.gl = null; });
+  $('live').addEventListener('webglcontextrestored', () => { if (liveOn) applyBackground(LIVE[live.target]); });
+
+  // Bottom-right buttons pick the background; wallpapers again moves to the next one
+  function pickBackground(bg) {
+    if (bg === 'wall' && !liveOn) return nextWallpaper();
+    settings.bg = bg;
+    save('pomo.settings', settings);
+    applyBackground(bg);
+  }
+  document.querySelectorAll('#tools [data-bg]').forEach(b => b.onclick = () => pickBackground(b.dataset.bg));
+
   // ---- Timer ----
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   const LABELS = { pomodoro: 'focus', short: 'short break', long: 'long break' };
@@ -622,7 +1113,7 @@
     stop();
     mode = m;
     remaining = settings[m] * 60;
-    if (changed) nextWallpaper();
+    if (changed && !liveOn) nextWallpaper(); // live backgrounds change color instead
     if (autostart) start();
     render();
   }
@@ -949,6 +1440,7 @@
   // ---- Goal celebration: make it rain ----
   function celebrate() {
     chime('kaching');
+    live.burst = 1;
     const layer = document.createElement('div');
     layer.className = 'money';
     document.body.append(layer);
@@ -1154,9 +1646,28 @@
     $('sGoal').value = settings.goal;
     $('sFocus').checked = settings.focus;
     $('sChime').value = settings.chime;
+    $('sBg').value = settings.bg;
+    grainDraft = { ...settings.grain };
+    syncNoise();
     dlg.showModal();
   };
   $('cancelSettings').onclick = () => dlg.close();
+  // Preview the background while picking; closing without saving puts the old one back
+  $('sBg').onchange = () => { applyBackground($('sBg').value); syncNoise(); };
+  dlg.addEventListener('close', () => { grainDraft = null; applyBackground(settings.bg); });
+  // One slider, but lava and aurora each remember their own value
+  function syncNoise() {
+    const bg = $('sBg').value;
+    $('noiseRow').hidden = bg === 'wall';
+    if (bg === 'wall') return;
+    $('noiseLabel').textContent = bg === 'lava' ? 'Lava lamp noise' : 'Aurora noise';
+    $('sNoise').value = $('noiseVal').textContent = grainDraft[bg];
+  }
+  $('sNoise').oninput = () => {
+    const bg = $('sBg').value;
+    $('noiseVal').textContent = grainDraft[bg] = +$('sNoise').value;
+    applyBackground(bg);
+  };
   $('previewChime').onclick = () => chime($('sChime').value);
   $('testGoal').onclick = () => { dlg.close(); celebrate(); };
   $('settingsForm').onsubmit = () => {
@@ -1171,6 +1682,8 @@
       goal: num('sGoal', 1, DEFAULTS.goal),
       focus: $('sFocus').checked,
       chime: $('sChime').value,
+      bg: $('sBg').value,
+      grain: { ...grainDraft },
     };
     save('pomo.settings', settings);
     // If the current mode's length changed and the timer isn't running, apply it now
@@ -1264,7 +1777,6 @@
     endAt ? stop() : start();
   };
   $('reset').onclick = () => { stop(); remaining = settings[mode] * 60; render(); };
-  $('nextWall').onclick = nextWallpaper;
   $('fullscreen').onclick = toggleFullscreen;
   // Stats panel: three tabs, each panel renders into #statsBody
   const statsDlg = $('stats');
@@ -1298,7 +1810,7 @@
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (e.code === 'Space') { e.preventDefault(); toggleBtn.click(); }
     else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-    else if (e.key === 'n' || e.key === 'N') nextWallpaper();
+    else if (e.key === 'n' || e.key === 'N') pickBackground('wall');
   });
   // Stop a focused button from also "clicking" on space after the shortcut above handled it
   document.addEventListener('keyup', e => {
@@ -1306,7 +1818,7 @@
   });
 
   remaining = settings.pomodoro * 60;
-  showWallpaper(wallIndex);
+  applyBackground(settings.bg);
   renderTodos();
   render();
   renderClock();
