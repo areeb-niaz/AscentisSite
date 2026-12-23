@@ -181,7 +181,7 @@
   }
   .row select { width: auto; }
   .row select option { background: #22222c; }
-  .row[hidden] { display: none; }
+  .row[hidden], .actions [hidden] { display: none; }
   .row input[type=range] { width: 130px; accent-color: #fff; cursor: pointer; }
   .row output { min-width: 26px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
   .row input[type=checkbox] { width: 18px; height: 18px; }
@@ -395,7 +395,12 @@
   #railTime { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   #railWx { text-align: center; font-size: 17px; font-weight: 600; line-height: 1.4; }
   #railWx span { display: block; font-size: 24px; }
-  .rail .icon { margin-top: auto; opacity: 0.85; }
+  .rail .icon { opacity: 0.85; }
+  #syncBtn { margin-top: auto; position: relative; }
+  #syncBtn::after { content: ''; position: absolute; right: 5px; bottom: 7px; width: 10px; height: 10px; border-radius: 9px; background: var(--dot, transparent); }
+  #syncBtn.ok { --dot: #7fd8b4; } #syncBtn.busy { --dot: #f2dfb4; } #syncBtn.bad { --dot: #ff9d7a; }
+  #homeFullscreen { margin-top: -10px; }
+  #syncText { font-size: 15px; line-height: 1.5; opacity: 0.88; overflow-wrap: anywhere; }
   .rail .icon:hover { opacity: 1; }
   .rail .icon svg { width: 25px; height: 25px; }
 
@@ -433,9 +438,130 @@
   #farm { position: fixed; inset: 0; z-index: 30; background: #000; visibility: hidden; }
   body[data-view="farm"] #farm { visibility: visible; }
   #farm iframe { display: block; width: 100%; height: 100%; border: 0; }
-  #farmHome { position: absolute; right: 20px; bottom: 20px; width: 36px; height: 36px; transition: opacity .5s; }
-  #farmHome svg { width: 24px; height: 24px; }
+  .home-btn { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; opacity: 0.85; transition: opacity .5s; }
+  .home-btn:hover { opacity: 1; }
+  .home-btn svg { width: 24px; height: 24px; }
   #farm.idle #farmHome:not(:focus-visible) { opacity: 0; pointer-events: none; }
+
+  /* Prayer times on the home screen */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+  .prayer {
+    flex: 0 1 390px; min-width: 0; padding: 20px 22px 18px; border-radius: 28px;
+    background: rgba(3, 22, 16, 0.5); backdrop-filter: blur(24px) saturate(1.3);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
+  }
+  .prayer .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  #prayerNext { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  #prayerIn { font-size: 15px; font-weight: 500; opacity: 0.85; white-space: nowrap; }
+  /* The day from midnight to midnight: night, dawn, daylight, dusk */
+  #prayerDay { position: relative; height: 10px; border-radius: 9px; margin: 16px 0 14px; }
+  #prayerDay i { position: absolute; top: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 9px; background: rgba(3,22,16,0.75); box-shadow: 0 0 0 1px rgba(255,255,255,0.35); }
+  #prayerDay b { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 2px rgba(3,22,16,0.55); }
+  #prayerTimes { display: grid; grid-template-columns: repeat(5, 1fr); font-size: 13px; font-weight: 500; }
+  #prayerTimes div { opacity: 0.72; }
+  #prayerTimes div:last-child { text-align: right; } #prayerTimes div:nth-child(n+2):nth-child(-n+4) { text-align: center; }
+  #prayerTimes b { display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #prayerTimes .on { opacity: 1; color: #f2dfb4; }
+
+  /* ---- Ascentis and Habits: full pages over the same background ---- */
+  .sheet {
+    position: fixed; inset: 0; z-index: 30; overflow: auto; visibility: hidden;
+    padding: clamp(18px, 3.4vw, 52px) clamp(16px, 4vw, 64px) 84px;
+    background: linear-gradient(rgba(2,18,13,0.62), rgba(2,14,9,0.78)), #0a2a1c url('home-background.jpg') center / cover;
+    background-attachment: local, scroll, scroll;
+  }
+  body[data-view="ascentis"] #appAscentis, body[data-view="habits"] #appHabits { visibility: visible; }
+  .sheet h1 { font-size: clamp(38px, 5vw, 68px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+  .sheet .lede { font-size: 17px; font-weight: 500; opacity: 0.85; margin: 10px 0 30px; }
+  .sheet h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .panel { background: rgba(3, 22, 16, 0.55); border-radius: 26px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+  .field {
+    width: 100%; font: inherit; font-size: 16px; color: #fff; outline: none; border: 0; border-radius: 14px;
+    padding: 12px 16px; background: rgba(255,255,255,0.09);
+  }
+  .field::placeholder { color: rgba(255,255,255,0.62); }
+  .field:focus { box-shadow: 0 0 0 2px #f2dfb4; }
+  .sheet button { font: inherit; color: #fff; background: none; border: 0; cursor: pointer; }
+  .sheet button:focus-visible { outline: 2px solid #f2dfb4; outline-offset: 2px; }
+  .pill { font-size: 14px !important; font-weight: 600 !important; padding: 7px 15px !important; border-radius: 99px; background: rgba(255,255,255,0.1) !important; }
+  .pill:hover { background: rgba(255,255,255,0.18) !important; }
+  .pill.on { background: #f2dfb4 !important; color: #14261c !important; }
+
+  .biz { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; margin-bottom: 14px; }
+  #trackers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .tracker { padding: 18px 18px 14px; }
+  .tracker .name { padding: 0; font-size: 15px; font-weight: 600; opacity: 0.88; text-align: left; overflow-wrap: anywhere; }
+  .tracker .name:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .tracker .val { font-size: 42px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tracker .goal { font-size: 14px; font-weight: 500; opacity: 0.8; }
+  .tracker .bar { height: 6px; border-radius: 9px; background: rgba(255,255,255,0.15); margin-top: 10px; overflow: hidden; }
+  .tracker .bar i { display: block; height: 100%; border-radius: inherit; background: #f2dfb4; }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-top: 14px; }
+  .spark i { flex: 1; min-height: 3px; border-radius: 3px; background: rgba(255,255,255,0.16); }
+  .spark i.has { background: #5fae9b; }
+  .step { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+  .step button { flex: none; width: 38px; height: 38px; border-radius: 12px; font-size: 20px; line-height: 1; background: rgba(255,255,255,0.1); }
+  .step button:hover { background: rgba(255,255,255,0.2); }
+  .step input { flex: 1; min-width: 0; height: 38px; padding: 0 8px; border-radius: 12px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+  .step input::-webkit-inner-spin-button { display: none; }
+  .empty { padding: 24px; font-size: 16px; line-height: 1.5; }
+  .empty p { opacity: 0.85; margin-bottom: 16px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tasks { padding: 18px; }
+  .tasks ul { list-style: none; margin-top: 10px; }
+  .tasks li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .tasks li:first-child { border-top: 0; }
+  .tick { flex: none; width: 24px; height: 24px; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.6); font-size: 13px !important; line-height: 1; }
+  .tick:hover { background: rgba(255,255,255,0.2) !important; }
+  .tick.on { background: #f2dfb4 !important; color: #14261c !important; box-shadow: none; }
+  .tasks .text { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; cursor: text; }
+  .tasks .was .text { opacity: 0.55; text-decoration: line-through; cursor: default; }
+  .tasks .was small { opacity: 0.6; font-size: 13px; }
+  .tasks li input.field { padding: 6px 10px; }
+  .due { position: relative; flex: none; padding: 4px 6px !important; font-size: 13px !important; font-weight: 500 !important; }
+  .due input { position: absolute; inset: 0; opacity: 0; pointer-events: none; width: 100%; }
+  .due.late { color: #ffb394; }
+  .act { flex: none; padding: 4px 6px !important; font-size: 13px !important; opacity: 0.8; border-radius: 8px; }
+  .act:hover { opacity: 1; background: rgba(255,255,255,0.14) !important; }
+  @media (hover: hover) {
+    .tasks li .act, .tasks li .due.none { opacity: 0; }
+    .tasks li:hover .act, .tasks li:hover .due.none, .tasks li:focus-within .act, .tasks li:focus-within .due.none { opacity: 0.85; }
+  }
+  .none-yet { padding: 14px 4px 4px; font-size: 15px; opacity: 0.75; }
+  .tasks h3 { font-size: 14px; font-weight: 600; opacity: 0.7; margin-top: 20px; }
+
+  .habits { padding: 20px 22px; }
+  .habits table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .habits th { font-size: 12px; font-weight: 500; opacity: 0.7; padding-bottom: 8px; }
+  .habits th.now { opacity: 1; font-weight: 700; color: #f2dfb4; }
+  .habits td { text-align: center; padding: 3px 0; }
+  .habits th:first-child { width: 230px; } .habits th:last-child { width: 74px; }
+  .habits td:first-child { text-align: left; padding-right: 12px; }
+  .habits td:last-child { text-align: right; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .habits .name { padding: 6px 0; font-size: 16px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+  .habits .name:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .cell { width: min(26px, 100%); aspect-ratio: 1; padding: 0; border-radius: 30%; background: rgba(255,255,255,0.1) !important; vertical-align: middle; }
+  .cell:hover:not(:disabled) { background: rgba(255,255,255,0.28) !important; }
+  .cell:disabled { opacity: 0.35; cursor: default; }
+  .cell.on, .cell.on:hover { background: #f2dfb4 !important; }
+  .cell.auto, .cell.auto:hover { background: #5fae9b !important; }
+  .cell.now { box-shadow: 0 0 0 2px rgba(255,255,255,0.85); }
+  #habitNote { min-height: 22px; margin: 16px 0 14px; font-size: 15px; font-weight: 500; opacity: 0.88; }
+  .addrow { display: flex; gap: 10px; max-width: 420px; }
+  dialog .full { width: 100%; font: inherit; font-size: 16px; color: #fff; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.2); margin-bottom: 14px; }
+  .actions .danger { margin-right: auto; }
+  .todo-top .tag { flex: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,0.16); }
+
+  @media (max-width: 900px) {
+    .biz { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .habits { padding: 16px 14px; }
+    .sheet .home-btn { width: 50px; height: 50px; right: 16px; bottom: 16px; border-radius: 99px; opacity: 1; background: rgba(8, 40, 30, 0.92); box-shadow: 0 4px 18px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.14); }
+    .habits th:first-child { width: 32%; } .habits th:last-child { width: 46px; }
+    .habits .name { font-size: 15px; }
+    .cell { width: min(32px, 88%); }
+  }
 
   /* The colored card that grows out of an icon when its app opens */
   #splash { position: fixed; z-index: 45; pointer-events: none; display: none; }
@@ -444,13 +570,16 @@
     #home { flex-direction: column; padding: 14px; gap: 26px; }
     .rail { width: 100%; flex-direction: row; padding: 10px 12px 10px 20px; border-radius: 24px; }
     #railWx span { display: inline; font-size: 18px; }
-    .rail .icon { margin: 0 0 0 auto; }
+    .rail .icon, #homeFullscreen { margin: 0; } #syncBtn { margin-left: auto; }
     .desk { padding: 0 6px 10px; }
     .dock { flex-direction: column-reverse; align-items: stretch; gap: 26px; }
     .today { flex: none; margin: 0; }
-    .app b { font-size: 15px; }
+    .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .app { width: 100%; }
+    .app b { font-size: 11.5px; letter-spacing: -0.02em; margin-top: 9px; } .app small { font-size: 11px; height: 16px; }
+    .top { flex-direction: column; gap: 22px; } .prayer { flex: none; width: 100%; }
   }
-  @media (max-height: 520px) { .day { font-size: 52px; } .today { margin-bottom: 0; } .app { width: 96px; } }
+  @media (max-height: 620px) and (min-width: 701px) { .day { font-size: 52px; } .today { margin-bottom: 0; } .app { width: 96px; } }
   @media (prefers-reduced-motion: reduce) { body.ready #home, .app .face { transition: none; } }
 </style>
 </head>
@@ -466,10 +595,20 @@
     <div class="rail">
       <div id="railTime"></div>
       <div id="railWx"></div>
+      <button class="icon" id="syncBtn" title="Sync" aria-label="Sync">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.5 3.8 3.8 0 0 1-.4 7.46z"/></svg>
+      </button>
       <button class="icon" id="homeFullscreen" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <div class="desk">
-      <div><div class="day" id="homeDay"></div><div class="date" id="homeDate"></div></div>
+      <div class="top">
+        <div><div class="day" id="homeDay"></div><div class="date" id="homeDate"></div></div>
+        <div class="prayer" aria-label="Prayer times for Mississauga">
+          <div class="line"><span id="prayerNext"></span><span id="prayerIn"></span></div>
+          <div id="prayerDay"></div>
+          <div id="prayerTimes"></div>
+        </div>
+      </div>
       <div class="dock">
         <!-- To add an app: a link here, plus an entry in APPS in the script -->
         <nav class="apps" aria-label="Apps">
@@ -483,19 +622,25 @@
             </svg></span>
             <b>Pomodoro</b><small id="homeTimer"></small>
           </a>
-          <a class="app" href="#farm">
+          <a class="app" href="#ascentis">
             <span class="face"><svg viewBox="0 0 120 120" aria-hidden="true">
-              <defs>
-                <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27406b"/><stop offset=".6" stop-color="#c9788a"/><stop offset="1" stop-color="#ffc98a"/></linearGradient>
-                <linearGradient id="gField" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3bd55"/><stop offset="1" stop-color="#b8701c"/></linearGradient>
-              </defs>
-              <rect width="120" height="76" fill="url(#gSky)"/>
-              <circle cx="42" cy="68" r="15" fill="#fff0c4"/>
-              <rect y="74" width="120" height="46" fill="url(#gField)"/>
-              <path d="M48.6 74 L-55 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M50.8 74 L-38 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M53.0 74 L-21 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M55.2 74 L-4 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M57.4 74 L13 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M59.6 74 L30 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M61.8 74 L47 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M64.0 74 L64 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2"/><path d="M66.2 74 L81 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M68.4 74 L98 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M70.6 74 L115 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M72.8 74 L132 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M75.0 74 L149 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M77.2 74 L166 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M79.4 74 L183 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/>
-              <g stroke="#1d1a2b" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M86 38 77 82M86 38l9 44M82.5 55h7M80 68h12"/></g>
-              <g fill="#1d1a2b" transform="translate(86 36)"><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(0)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(45)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(90)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(135)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(180)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(225)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(270)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(315)"/><circle r="3"/><path d="M4 -1.2 H17 V-6 L24 -7 V7 L17 6 V1.2 H4Z"/></g>
+              <defs><linearGradient id="gAsc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3df"/><stop offset="1" stop-color="#e6d3a6"/></linearGradient><clipPath id="cSun"><circle cx="60" cy="52" r="33"/></clipPath></defs>
+              <rect width="120" height="120" fill="url(#gAsc)"/>
+              <g clip-path="url(#cSun)"><rect x="20" y="18" width="80" height="13.5" fill="#fbab4e"/><rect x="20" y="31" width="80" height="13.5" fill="#f9933f"/><rect x="20" y="44" width="80" height="13.5" fill="#f57c3d"/><rect x="20" y="57" width="80" height="13.5" fill="#ef5c3b"/><rect x="20" y="70" width="80" height="13.5" fill="#e64536"/></g>
+              <path d="M17 97 L41 69 L50 78 L62 65 L73 77 L81 69 L103 97Z" fill="#12100e" stroke="#f3e7c9" stroke-width="4.5" stroke-linejoin="miter" paint-order="stroke"/>
             </svg></span>
+            <b>Ascentis</b><small id="homeTasks"></small>
+          </a>
+          <a class="app" href="#habits">
+            <span class="face"><svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs><linearGradient id="gHab" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#8fc7b8"/><stop offset="1" stop-color="#1f6b59"/></linearGradient></defs>
+              <rect width="120" height="120" fill="url(#gHab)"/><rect x="24" y="24" width="20" height="20" rx="6.5" fill="#fdf1d3" fill-opacity="1"/><rect x="50" y="24" width="20" height="20" rx="6.5" fill="#fdf1d3" fill-opacity="1"/><rect x="76" y="24" width="20" height="20" rx="6.5" fill="#08372c" fill-opacity="0.38"/><rect x="24" y="50" width="20" height="20" rx="6.5" fill="#fdf1d3" fill-opacity="1"/><rect x="50" y="50" width="20" height="20" rx="6.5" fill="#fdf1d3" fill-opacity="1"/><rect x="76" y="50" width="20" height="20" rx="6.5" fill="#fdf1d3" fill-opacity="1"/><rect x="24" y="76" width="20" height="20" rx="6.5" fill="#fdf1d3" fill-opacity="1"/><rect x="50" y="76" width="20" height="20" rx="6.5" fill="#08372c" fill-opacity="0.38"/>
+              <path d="M77 86.5l5.5 6 10.5-12.5" fill="none" stroke="#fdf1d3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg></span>
+            <b>Habits</b><small id="homeHabits"></small>
+          </a>
+          <a class="app" href="#farm">
+            <span class="face"><img src="icons/windrow-farm.png" alt="" width="100%" height="100%"></span>
             <b>Windrow Farm</b><small></small>
           </a>
         </nav>
@@ -509,8 +654,39 @@
   </section>
 
   <div id="farm">
-    <button class="icon" id="farmHome" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+    <button class="icon home-btn" id="farmHome" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
   </div>
+  <section class="sheet" id="appAscentis" aria-label="Ascentis">
+    <h1>Ascentis</h1>
+    <p class="lede" id="bizLede"></p>
+    <div class="biz">
+      <div>
+        <div class="head"><h2>Dashboard</h2><button class="pill" id="addTracker">Add tracker</button></div>
+        <div id="trackers"></div>
+      </div>
+      <div>
+        <div class="head"><h2>Tasks</h2><div class="picks"><button class="pill" data-list="biz">Ascentis</button><button class="pill" data-list="me">Personal</button></div></div>
+        <div class="panel tasks">
+          <input class="field" id="taskInput" maxlength="200" autocomplete="off">
+          <div id="taskList"></div>
+        </div>
+      </div>
+    </div>
+    <button class="icon home-btn" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+  </section>
+
+  <section class="sheet" id="appHabits" aria-label="Habits">
+    <h1>Habits</h1>
+    <p class="lede" id="habitLede"></p>
+    <div class="panel habits">
+      <div class="head"><h2 id="habitSpan"></h2><div class="picks"><button class="pill" id="habitPrev" aria-label="Earlier">‹</button><button class="pill" id="habitNext" aria-label="Later">›</button></div></div>
+      <div id="habitGrid"></div>
+      <div id="habitNote" aria-live="polite"></div>
+      <div class="addrow"><input class="field" id="habitInput" maxlength="80" placeholder="Add a habit" autocomplete="off"></div>
+    </div>
+    <button class="icon home-btn" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+  </section>
+
   <div id="splash"></div>
 
   <main id="pomo">
@@ -560,6 +736,33 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>
+
+  <dialog id="syncDlg">
+    <h2>Sync</h2>
+    <p id="syncText"></p>
+    <div class="actions"><button type="button" class="danger" id="syncOut">sign out</button><button type="button" data-close>close</button><button type="button" class="primary" id="syncIn">Sign in with Google</button></div>
+  </dialog>
+
+  <dialog id="trackerDlg">
+    <form method="dialog">
+      <h2>Tracker</h2>
+      <input class="full" id="tName" maxlength="60" placeholder="What are you tracking?" aria-label="Name" required>
+      <div class="row"><label for="tGoal">Goal (optional)</label><input type="number" id="tGoal" min="0" step="any"></div>
+      <div class="row"><label for="tPer">Resets every</label><select id="tPer"><option value="day">day</option><option value="week">week</option><option value="month">month</option></select></div>
+      <div class="row"><label for="tMoney">Show as money</label><input type="checkbox" id="tMoney"></div>
+      <div class="actions"><button type="button" class="danger" id="tDelete">delete</button><button type="button" data-close>cancel</button><button type="submit" class="primary">save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="habitDlg">
+    <form method="dialog">
+      <h2>Habit</h2>
+      <input class="full" id="hName" maxlength="80" aria-label="Name" required>
+      <div class="row"><label for="hLink">Check itself off when I work on Ascentis</label><input type="checkbox" id="hLink"></div>
+      <p class="hint">Counts any day you finish an Ascentis task, finish a pomodoro on one, or log something on the dashboard.</p>
+      <div class="actions"><button type="button" class="danger" id="hDelete">delete</button><button type="button" data-close>cancel</button><button type="submit" class="primary">save</button></div>
+    </form>
+  </dialog>
 
   <dialog id="stats">
     <div class="tabs" role="tablist">
@@ -662,7 +865,23 @@
     try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); }
     catch { return fallback; }
   };
-  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const save = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    if (SYNCED[k]) syncSoon(SYNCED[k]);
+  };
+  // What gets synced, and how long to wait before sending a change. Focus time ticks constantly, so it goes once a minute
+  const SYNCED = {
+    'pomo.stats': 60000, 'pomo.tasks': 700, 'pomo.trackers': 700, 'pomo.counts': 700, 'pomo.habits': 700,
+    'pomo.habitLog': 700, 'pomo.trophies': 700, 'pomo.meta': 700, 'pomo.settings': 700,
+  };
+  let syncTimer = 0, syncDue = Infinity;
+  function syncSoon(ms) {
+    const due = Date.now() + ms;
+    if (due >= syncDue) return;
+    syncDue = due;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { syncDue = Infinity; syncPush(); }, ms);
+  }
 
   // Ask the browser not to evict this site's storage on its own
   try { navigator.storage?.persist?.(); } catch {}
@@ -727,9 +946,11 @@
     if (sec <= 0) return;
     const d = bumpDay();
     d.s += sec;
-    if (todos[0]) {
+    const top = openTasks()[0];
+    if (top) {
       d.t ||= {};
-      d.t[todos[0]] = (d.t[todos[0]] || 0) + sec;
+      d.t[top.text] = (d.t[top.text] || 0) + sec;
+      if (top.biz) d.b = (d.b || 0) + sec; // seconds on Ascentis tasks
     }
     save('pomo.stats', stats);
   }
@@ -1266,6 +1487,7 @@
     remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
     endAt = null;
     clearInterval(tick);
+    syncSoon(700);
     wake();
     render();
   }
@@ -1280,6 +1502,7 @@
   function finish() {
     endAt = null;
     clearInterval(tick);
+    syncSoon(700);
     let next, celebrateNow = false;
     const wasPomo = mode === 'pomodoro';
     if (wasPomo) {
@@ -1288,6 +1511,7 @@
       if (combo > (meta.bestCombo || 0)) { meta.bestCombo = combo; save('pomo.meta', meta); }
       const d = bumpDay();
       d.p++;
+      if (openTasks()[0]?.biz) d.bp = (d.bp || 0) + 1;
       if (d.p >= settings.goal && !d.g) { d.g = true; celebrateNow = true; }
       save('pomo.stats', stats);
       next = completedPomos % settings.every === 0 ? 'long' : 'short';
@@ -1315,12 +1539,15 @@
     document.addEventListener(ev, wake, { passive: true }));
 
   // ---- Clock ----
+  let shownDay = '';
   function renderClock() {
     $('clockTime').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const now = new Date();
     $('railTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]\.?m\.?$/i, '');
     $('homeDay').textContent = now.toLocaleDateString([], { weekday: 'long' });
     $('homeDate').textContent = now.toLocaleDateString([], { month: 'long', day: 'numeric' });
+    renderPrayer();
+    if (shownDay !== dayKey(now)) { shownDay = dayKey(now); renderAscentis(); renderHabits(); render(); } // midnight
   }
 
   // ---- Fullscreen ----
@@ -1831,7 +2058,7 @@
   // ---- Backup ----
   $('exportData').onclick = () => {
     creditFocus();
-    const data = { app: 'pomodoro', version: 1, exported: new Date().toISOString(), settings, stats, todos, trophies, meta, wall: wallIndex };
+    const data = { app: 'pomodoro', version: 2, exported: new Date().toISOString(), settings, stats, tasks, trackers, counts, habits, habitLog, trophies, meta, wall: wallIndex };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     a.download = `pomodoro-backup-${dayKey()}.json`;
@@ -1847,11 +2074,17 @@
       const data = JSON.parse(await file.text());
       if (data.app !== 'pomodoro' || typeof data.stats !== 'object') throw new Error('not a pomodoro backup');
       const when = data.exported ? new Date(data.exported).toLocaleString() : 'unknown date';
-      if (!confirm(`Replace your current stats, trophies, tasks and settings with the backup from ${when}?`)) return;
+      if (!confirm(`Replace your current stats, trophies, tasks, habits and settings with the backup from ${when}?`)) return;
+      sync.user = null; // the restored data goes out after the reload
+      endAt = null;
       save('pomo.stats', data.stats);
       save('pomo.trophies', data.trophies && typeof data.trophies === 'object' ? data.trophies : {});
       save('pomo.meta', { bestCombo: 0, ...data.meta });
-      save('pomo.todos', Array.isArray(data.todos) ? data.todos : []);
+      save('pomo.tasks', Array.isArray(data.tasks) ? data.tasks : tasksFromTodos(data.todos)); // version 1 had a plain list of names
+      if (Array.isArray(data.trackers)) save('pomo.trackers', data.trackers);
+      if (data.counts) save('pomo.counts', data.counts);
+      if (Array.isArray(data.habits)) save('pomo.habits', data.habits);
+      if (data.habitLog) save('pomo.habitLog', data.habitLog);
       save('pomo.settings', { ...DEFAULTS, ...data.settings });
       if (Number.isInteger(data.wall)) save('pomo.wall', data.wall);
       location.reload();
@@ -1860,60 +2093,357 @@
     }
   };
 
-  // ---- To-do list ----
-  let todos = load('pomo.todos', []);
+  // ---- Tasks (one list, shared by Pomodoro and Ascentis) ----
+  // task = { id, text, biz: Ascentis or personal, o: order, at: created, due: 'YYYY-MM-DD', done: timestamp }
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const tasksFromTodos = list => (Array.isArray(list) ? list : []).map((text, o) => ({ id: newId(), text: String(text), biz: false, o, at: Date.now() }));
+  let tasks = load('pomo.tasks', null);
+  if (!Array.isArray(tasks)) { // first run of this version: bring the old list over
+    tasks = tasksFromTodos(load('pomo.todos', []));
+    save('pomo.tasks', tasks);
+  }
+  const openTasks = () => tasks.filter(t => !t.done).sort((a, b) => a.o - b.o);
+  const orders = () => tasks.map(t => t.o).concat(0);
+
+  function saveTasks() {
+    save('pomo.tasks', tasks);
+    renderTodos();
+    renderAscentis();
+    renderHabits();
+    renderHome();
+  }
+  function addTask(text, biz) {
+    creditFocus(); // give the top task its time before the list changes
+    tasks.push({ id: newId(), text, biz, o: Math.max(...orders()) + 1, at: Date.now() });
+    saveTasks();
+  }
+  function changeTask(id, act) {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    creditFocus();
+    if (act === 'skip') t.o = Math.max(...orders()) + 1;
+    if (act === 'top') t.o = Math.min(...orders()) - 1;
+    if (act === 'move') t.biz = !t.biz;
+    if (act === 'remove') tasks = tasks.filter(x => x !== t);
+    if (act === 'done') {
+      t.done = Date.now();
+      const d = bumpDay();
+      d.c = (d.c || 0) + 1;
+      save('pomo.stats', stats);
+      chime();
+    }
+    if (act === 'undo') {
+      const d = stats[dayKey(new Date(t.done))];
+      if (d?.c) d.c--;
+      save('pomo.stats', stats);
+      delete t.done;
+    }
+    saveTasks();
+    if (act === 'done') checkTrophies({ event: 'task' });
+  }
 
   function renderTodos() {
     const box = $('todoList');
-    if (!todos.length) { box.innerHTML = ''; return; }
-    const [top, ...rest] = todos;
+    const [top, ...rest] = openTasks();
+    if (!top) { box.innerHTML = ''; return; }
     const shown = rest.slice(0, 3);
     box.innerHTML = `
-      <div class="todo-top">
-        <span class="text">${esc(top)}</span>
+      <div class="todo-top" data-id="${esc(top.id)}">
+        <span class="text">${esc(top.text)}</span>
+        ${top.biz ? '<span class="tag">Ascentis</span>' : ''}
         ${rest.length ? '<button data-act="skip" title="Move to bottom">↻</button>' : ''}
         <button data-act="remove" title="Delete">✕</button>
         <button data-act="done" class="done" title="Done">✓</button>
       </div>
-      ${shown.length ? `<ul class="todo-next fadeable">${shown.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${shown.length ? `<ul class="todo-next fadeable">${shown.map(t => `<li>${esc(t.text)}</li>`).join('')}</ul>` : ''}
       ${rest.length > 3 ? `<div class="todo-more fadeable">+${rest.length - 3} more</div>` : ''}`;
   }
 
   $('todoList').addEventListener('click', e => {
     const act = e.target.closest('button')?.dataset.act;
-    if (!act) return;
-    creditFocus(); // give the outgoing top task its time before the list changes
-    const top = todos.shift();
-    if (act === 'skip') todos.push(top);
-    if (act === 'done') {
-      chime();
-      const d = bumpDay();
-      d.c = (d.c || 0) + 1;
-      save('pomo.stats', stats);
-    }
-    save('pomo.todos', todos);
-    renderTodos();
-    if (act === 'done') checkTrophies({ event: 'task' });
+    if (act) changeTask(e.target.closest('[data-id]').dataset.id, act);
   });
 
-  $('todoInput').addEventListener('keydown', e => {
-    if (e.key !== 'Enter') return;
-    const text = e.target.value.trim();
-    if (!text) return;
-    creditFocus();
-    todos.push(text);
-    save('pomo.todos', todos);
-    e.target.value = '';
-    renderTodos();
+  const onEnter = (el, fn) => el.addEventListener('keydown', e => {
+    const text = el.value.trim();
+    if (e.key !== 'Enter' || e.isComposing || !text) return;
+    el.value = '';
+    fn(text);
   });
+  onEnter($('todoInput'), text => addTask(text, false));
+
+  // ---- Ascentis: trackers you set up yourself, plus tasks ----
+  // tracker = { id, name, goal, per: day/week/month, money }, counts = { 'YYYY-MM-DD': { trackerId: amount } }
+  let trackers = load('pomo.trackers', []);
+  let counts = load('pomo.counts', {});
+  let taskTab = 'biz';
+  const STARTERS = [
+    { name: 'DMs sent', per: 'week' }, { name: 'Emails sent', per: 'week' }, { name: 'Replies', per: 'week' },
+    { name: 'Calls', per: 'week' }, { name: 'Videos made', per: 'week' }, { name: 'Clients signed', per: 'month' },
+    { name: 'Revenue', per: 'month', money: true },
+  ];
+  const PER = { day: 'today', week: 'this week', month: 'this month' };
+  const amount = (n, money) => (money ? '$' : '') + n.toLocaleString([], { maximumFractionDigits: 2 });
+
+  function trackerTotal(t) {
+    const now = new Date(), today = dayKey(now);
+    const from = t.per === 'day' ? today : t.per === 'month' ? `${today.slice(0, 7)}-01` : dayKey(weekStart(now));
+    return Object.keys(counts).reduce((n, k) => n + (k >= from && k <= today ? counts[k][t.id] || 0 : 0), 0);
+  }
+  function addCount(id, n) {
+    const day = counts[dayKey()] ||= {};
+    day[id] = Math.max(0, Math.round(((day[id] || 0) + n) * 100) / 100);
+    if (!day[id]) delete day[id];
+    save('pomo.counts', counts);
+    renderAscentis();
+    renderHabits();
+    renderHome();
+  }
+  function dueLabel(k) {
+    const days = Math.round((keyDate(k) - keyDate(dayKey())) / 864e5);
+    return days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days === -1 ? 'Yesterday'
+      : keyDate(k).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function renderAscentis() {
+    const monday = dayKey(weekStart(new Date())), today = dayKey();
+    const finished = tasks.filter(t => t.biz && t.done && dayKey(new Date(t.done)) >= monday).length;
+    const focus = Object.keys(stats).reduce((n, k) => n + (k >= monday && k <= today ? stats[k].b || 0 : 0), 0);
+    $('bizLede').textContent = `This week: ${finished} ${finished === 1 ? 'task' : 'tasks'} finished, ${fmtDur(focus)} focused`;
+
+    $('trackers').innerHTML = trackers.map(t => {
+      const total = trackerTotal(t), days = [...Array(14)].map((_, i) => counts[dayKey(daysAgo(13 - i))]?.[t.id] || 0), max = Math.max(...days, 1);
+      return `<div class="panel tracker" data-id="${esc(t.id)}">
+        <button class="name" data-act="edit" title="Edit">${esc(t.name)}</button>
+        <div class="val">${amount(total, t.money)}</div>
+        <div class="goal">${t.goal ? `of ${amount(t.goal, t.money)} ` : ''}${PER[t.per]}</div>
+        ${t.goal ? `<div class="bar"><i style="width:${Math.min(100, total / t.goal * 100)}%"></i></div>` : ''}
+        <div class="spark" title="Last 14 days">${days.map(n => `<i class="${n ? 'has' : ''}" style="height:${n / max * 100}%"></i>`).join('')}</div>
+        <div class="step"><button data-act="less" aria-label="Subtract">−</button><input class="field" type="number" min="0" step="any" value="${t.money ? '' : 1}" placeholder="$" aria-label="Amount"><button data-act="more" aria-label="Add">+</button></div>
+      </div>`;
+    }).join('') || `<div class="panel empty" style="grid-column:1/-1"><p>Track whatever matters to the business. Start with one of these, or add your own.</p>
+      <div class="picks">${STARTERS.map((t, i) => `<button class="pill" data-starter="${i}">${t.name}</button>`).join('')}</div></div>`;
+
+    const biz = taskTab === 'biz', mine = t => !!t.biz === biz;
+    document.querySelectorAll('[data-list]').forEach(b => b.classList.toggle('on', b.dataset.list === taskTab));
+    $('taskInput').placeholder = biz ? 'Add an Ascentis task' : 'Add a personal task';
+    const open = openTasks().filter(mine), done = tasks.filter(t => t.done && mine(t)).sort((a, b) => b.done - a.done).slice(0, 6);
+    $('taskList').innerHTML = (open.length ? `<ul>${open.map(t => `<li data-id="${esc(t.id)}">
+        <button class="tick" data-act="done" aria-label="Done"></button>
+        <span class="text" title="Click to rename">${esc(t.text)}</span>
+        <button class="act" data-act="focus" title="Put it on top and open Pomodoro">Focus</button>
+        <button class="act" data-act="move" title="Move to ${biz ? 'Personal' : 'Ascentis'}" aria-label="Move to ${biz ? 'Personal' : 'Ascentis'}">⇄</button>
+        <button class="act" data-act="remove" title="Delete" aria-label="Delete">✕</button>
+        <button class="due ${!t.due ? 'none' : t.due < today ? 'late' : ''}" data-act="due" title="Due date">${t.due ? dueLabel(t.due) : 'Date'}<input type="date" value="${esc(t.due || '')}" tabindex="-1" aria-hidden="true"></button>
+      </li>`).join('')}</ul>` : '<p class="none-yet">Nothing left to do here.</p>')
+      + (done.length ? `<h3>Done</h3><ul>${done.map(t => `<li class="was" data-id="${esc(t.id)}">
+        <button class="tick on" data-act="undo" title="Not done after all" aria-label="Undo">✓</button>
+        <span class="text">${esc(t.text)}</span><small>${dueLabel(dayKey(new Date(t.done)))}</small>
+      </li>`).join('')}</ul>` : '');
+  }
+
+  onEnter($('taskInput'), text => addTask(text, taskTab === 'biz'));
+  document.querySelectorAll('[data-list]').forEach(b => b.onclick = () => { taskTab = b.dataset.list; renderAscentis(); });
+  $('taskList').addEventListener('click', e => {
+    const li = e.target.closest('li'), act = e.target.closest('button')?.dataset.act, t = tasks.find(x => x.id === li?.dataset.id);
+    if (!t) return;
+    if (act === 'due') { try { li.querySelector('input[type=date]').showPicker(); } catch {} return; }
+    if (act === 'focus') { changeTask(t.id, 'top'); location.hash = 'pomodoro'; return; }
+    if (act) return changeTask(t.id, act);
+    if (e.target.className !== 'text' || t.done) return;
+    const box = document.createElement('input');
+    box.className = 'field'; box.value = t.text; box.maxLength = 200;
+    e.target.replaceWith(box);
+    box.focus();
+    box.onkeydown = k => { if (k.key === 'Enter') box.blur(); if (k.key === 'Escape') { box.value = t.text; box.blur(); } };
+    box.onblur = () => { creditFocus(); t.text = box.value.trim() || t.text; saveTasks(); };
+  });
+  $('taskList').addEventListener('change', e => {
+    if (e.target.type !== 'date') return;
+    const t = tasks.find(x => x.id === e.target.closest('li').dataset.id);
+    if (e.target.value) t.due = e.target.value; else delete t.due;
+    saveTasks();
+  });
+
+  let editing = null; // the tracker or habit open in a dialog, null when adding
+  function editTracker(t) {
+    editing = t;
+    $('tName').value = t?.name || '';
+    $('tGoal').value = t?.goal || '';
+    $('tPer').value = t?.per || 'week';
+    $('tMoney').checked = !!t?.money;
+    $('tDelete').hidden = !t;
+    $('trackerDlg').showModal();
+  }
+  function saveTrackers() { save('pomo.trackers', trackers); renderAscentis(); renderHabits(); renderHome(); }
+  $('addTracker').onclick = () => editTracker(null);
+  $('trackers').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.starter) { trackers.push({ id: newId(), ...STARTERS[b.dataset.starter] }); return saveTrackers(); }
+    const tile = b.closest('[data-id]'), t = trackers.find(x => x.id === tile.dataset.id);
+    if (b.dataset.act === 'edit') return editTracker(t);
+    const n = Math.abs(Number(tile.querySelector('input').value));
+    if (n) addCount(t.id, b.dataset.act === 'more' ? n : -n);
+    else tile.querySelector('input').focus();
+  });
+  $('trackers').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.closest('.step').querySelector('[data-act=more]').click();
+  });
+  $('trackerDlg').querySelector('form').onsubmit = () => {
+    const t = editing || { id: newId() };
+    Object.assign(t, { name: $('tName').value.trim() || 'Untitled', goal: Number($('tGoal').value) || 0, per: $('tPer').value, money: $('tMoney').checked });
+    if (!editing) trackers.push(t);
+    saveTrackers();
+  };
+  $('tDelete').onclick = () => {
+    if (!confirm(`Delete "${editing.name}" and everything logged on it?`)) return;
+    trackers = trackers.filter(t => t !== editing);
+    Object.values(counts).forEach(d => delete d[editing.id]);
+    save('pomo.counts', counts);
+    $('trackerDlg').close();
+    saveTrackers();
+  };
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+  // ---- Habits ----
+  // habit = { id, name, link: 'biz' if it checks itself off }, habitLog = { 'YYYY-MM-DD': { habitId: 1 } }
+  const STARTER_HABIT = { id: 'business', name: 'Worked on my business', link: 'biz' };
+  let habits = load('pomo.habits', [{ ...STARTER_HABIT }]);
+  let habitLog = load('pomo.habitLog', {});
+  let habitBack = 0; // how many months (or weeks on a phone) back the grid is showing
+
+  // What counted as working on Ascentis that day, in words. Empty = nothing did
+  function bizProgress(k) {
+    const d = stats[k] || {}, out = [];
+    tasks.filter(t => t.biz && t.done && dayKey(new Date(t.done)) === k).forEach(t => out.push(`finished "${t.text}"`));
+    if (d.bp || d.b >= 1500) out.push(`${fmtDur(d.b || 0)} focused`);
+    trackers.forEach(t => { const n = counts[k]?.[t.id]; if (n) out.push(`${amount(n, t.money)} ${t.name}`); });
+    return out;
+  }
+  const habitAuto = (h, k) => h.link === 'biz' && bizProgress(k).length > 0;
+  const habitDone = (h, k) => !!habitLog[k]?.[h.id] || habitAuto(h, k);
+  function habitStreak(h) {
+    let n = 0;
+    for (let i = habitDone(h, dayKey()) ? 0 : 1; habitDone(h, dayKey(daysAgo(i))); i++) n++;
+    return n;
+  }
+
+  function renderHabits() {
+    const now = new Date(), today = dayKey(now), phone = innerWidth <= 900;
+    let first, len;
+    if (phone) { first = addDays(now, -6 - 7 * habitBack); len = 7; }
+    else {
+      first = new Date(now.getFullYear(), now.getMonth() - habitBack, 1);
+      len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    }
+    const days = [...Array(len)].map((_, i) => addDays(first, i)), short = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    $('habitSpan').textContent = phone ? `${short(first)} to ${short(days[6])}` : first.toLocaleDateString([], { month: 'long', year: 'numeric' });
+    $('habitNext').disabled = !habitBack;
+    $('habitNext').style.opacity = habitBack ? 1 : 0.35;
+    const n = habits.filter(h => habitDone(h, today)).length;
+    $('habitLede').textContent = habits.length ? `${n} of ${habits.length} done today` : 'Add the habits you keep in your journal.';
+    $('habitGrid').innerHTML = !habits.length ? '' : `<table><thead><tr><th></th>${days.map(d =>
+      `<th class="${dayKey(d) === today ? 'now' : ''}">${phone ? d.toLocaleDateString([], { weekday: 'narrow' }) + '<br>' : ''}${d.getDate()}</th>`).join('')}<th style="text-align:right">Streak</th></tr></thead><tbody>${habits.map(h =>
+      `<tr data-id="${esc(h.id)}"><td><button class="name" title="Edit">${esc(h.name)}</button></td>${days.map(d => {
+        const k = dayKey(d), auto = habitAuto(h, k), on = habitDone(h, k);
+        return `<td><button class="cell ${auto ? 'auto' : on ? 'on' : ''} ${k === today ? 'now' : ''}" data-day="${k}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${short(d)}" ${k > today ? 'disabled' : ''}></button></td>`;
+      }).join('')}<td>${habitStreak(h)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  function saveHabits() { save('pomo.habits', habits); save('pomo.habitLog', habitLog); renderHabits(); renderHome(); }
+  $('habitGrid').addEventListener('click', e => {
+    const b = e.target.closest('button'), h = habits.find(x => x.id === b?.closest('tr').dataset.id), k = b?.dataset.day;
+    if (!h) return;
+    if (!k) {
+      editing = h;
+      $('hName').value = h.name;
+      $('hLink').checked = h.link === 'biz';
+      return $('habitDlg').showModal();
+    }
+    if (habitAuto(h, k)) {
+      $('habitNote').textContent = `${dueLabel(k)}: ${bizProgress(k).join(', ')}.`;
+      return;
+    }
+    const day = habitLog[k] ||= {};
+    if (day[h.id]) delete day[h.id]; else day[h.id] = 1;
+    $('habitNote').textContent = '';
+    saveHabits();
+  });
+  onEnter($('habitInput'), name => { habits.push({ id: newId(), name }); saveHabits(); });
+  $('habitDlg').querySelector('form').onsubmit = () => {
+    editing.name = $('hName').value.trim() || editing.name;
+    if ($('hLink').checked) editing.link = 'biz'; else delete editing.link;
+    saveHabits();
+  };
+  $('hDelete').onclick = () => {
+    if (!confirm(`Delete "${editing.name}" and its history?`)) return;
+    habits = habits.filter(h => h !== editing);
+    Object.values(habitLog).forEach(d => delete d[editing.id]);
+    $('habitDlg').close();
+    saveHabits();
+  };
+  $('habitPrev').onclick = () => { habitBack++; renderHabits(); };
+  $('habitNext').onclick = () => { habitBack = Math.max(0, habitBack - 1); renderHabits(); };
+  window.addEventListener('resize', renderHabits);
+
+  // ---- Prayer times for Mississauga ----
+  // Worked out here from the sun's position, so there's nothing to download. ISNA: Fajr and Isha at 15 degrees
+  function prayerTimes(y, m, d) {
+    const lat = 43.589, lng = -79.6441, rad = Math.PI / 180, day = Date.UTC(y, m, d);
+    const sin = a => Math.sin(a * rad), cos = a => Math.cos(a * rad), mod = (a, n) => ((a % n) + n) % n;
+    const sun = hour => { // declination and solar noon (UTC hours)
+      const D = (day + hour * 36e5) / 864e5 + 2440587.5 - 2451545;
+      const g = 357.529 + 0.98560028 * D, q = 280.459 + 0.98564736 * D, L = q + 1.915 * sin(g) + 0.02 * sin(2 * g), e = 23.439 - 0.00000036 * D;
+      const ra = Math.atan2(cos(e) * sin(L), cos(L)) / rad / 15;
+      const eq = mod(q / 15 - ra + 12, 24) - 12;
+      return { dec: Math.asin(sin(e) * sin(L)) / rad, noon: 12 - eq - lng / 15 };
+    };
+    // When the sun is `angle` degrees below the horizon, before or after noon
+    const at = (angle, side, guess) => {
+      let h = guess;
+      for (let i = 0; i < 3; i++) {
+        const { dec, noon } = sun(h), a = typeof angle === 'function' ? angle(dec) : angle;
+        h = noon + side * Math.acos((-sin(a) - sin(dec) * sin(lat)) / (cos(dec) * cos(lat))) / rad / 15;
+      }
+      return h;
+    };
+    const asr = dec => -Math.atan(1 / (1 + Math.tan(Math.abs(lat - dec) * rad))) / rad; // shadow = height (standard)
+    const out = { Fajr: at(15, -1, 10), Sunrise: at(0.833, -1, 12), Dhuhr: sun(17).noon, Asr: at(asr, 1, 20), Maghrib: at(0.833, 1, 22), Isha: at(15, 1, 24) };
+    return Object.fromEntries(Object.entries(out).map(([k, h]) => [k, Math.round((day + h * 36e5) / 6e4) * 6e4]));
+  }
+  const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  const torontoParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+  const toronto = t => Object.fromEntries(torontoParts.formatToParts(t).map(p => [p.type, Number(p.value)]));
+  const clockTime = t => new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' });
+
+  let prayerShown = 0;
+  function renderPrayer() {
+    const now = Date.now(), minute = Math.floor(now / 6e4);
+    if (minute === prayerShown) return;
+    prayerShown = minute;
+    const c = toronto(now);
+    let today = prayerTimes(c.year, c.month - 1, c.day);
+    if (today.Isha <= now) today = prayerTimes(c.year, c.month - 1, c.day + 1); // after Isha, show tomorrow
+    const next = PRAYERS.find(p => today[p] > now), when = today[next];
+    const mins = Math.ceil((when - now) / 6e4), pct = t => { const p = toronto(t); return (p.hour * 60 + p.minute) / 14.4; };
+    $('prayerNext').textContent = `${next} ${clockTime(when)}`;
+    $('prayerIn').textContent = `in ${mins >= 60 ? `${Math.floor(mins / 60)}h ` : ''}${mins % 60}m`;
+    const f = pct(today.Fajr), r = pct(today.Sunrise), n = pct(today.Dhuhr), m = pct(today.Maghrib), i = pct(today.Isha);
+    $('prayerDay').style.background = `linear-gradient(90deg, #1c5a48 ${f}%, #4f8d8a ${r}%, #f2dfb4 ${r + 6}%, #f7ebcd ${n}%, #ecc88f ${m - 5}%, #5b7f6b ${m}%, #1c5a48 ${i}%)`;
+    $('prayerDay').innerHTML = PRAYERS.map(p => `<i style="left:${pct(today[p])}%"></i>`).join('') + `<b style="left:${pct(now)}%"></b>`;
+    $('prayerTimes').innerHTML = PRAYERS.map(p => `<div class="${p === next ? 'on' : ''}">${p}<b>${clockTime(today[p]).replace(/ [AP]M/, '')}</b></div>`).join('');
+  }
 
   // ---- Home screen and apps ----
-  // The address picks the app (#pomodoro, #farm, nothing = home), so refresh and the back button work.
+  // The address picks the app (#pomodoro, #farm and so on, nothing = home), so refresh and the back button work.
   // The timer lives in this page, so it keeps running whichever app is open.
   const APPS = {
     home: { title: 'Home' },
     pomodoro: { title: 'Pomodoro', color: 'linear-gradient(150deg, #ff9a4d, #e8402a 50%, #7c1238)' },
-    farm: { title: 'Windrow Farm', color: 'linear-gradient(180deg, #27406b, #c9788a 40%, #ffc98a 62%, #f3bd55 63%, #b8701c)' },
+    ascentis: { title: 'Ascentis', color: 'linear-gradient(180deg, #fbf3df, #e6d3a6)' },
+    habits: { title: 'Habits', color: 'linear-gradient(150deg, #8fc7b8, #1f6b59)' },
+    farm: { title: 'Windrow Farm', color: 'linear-gradient(180deg, #7b5a80, #c46f6c 70%, #9a5426 71%, #6d3a1c)' },
   };
   const goHome = () => { if (app !== 'home') location.hash = ''; };
 
@@ -1927,7 +2457,10 @@
     $('homeGoal').textContent = `${today.p} / ${settings.goal}`;
     const pips = '<i class="on"></i>'.repeat(Math.min(today.p, settings.goal)) + '<i></i>'.repeat(Math.max(0, settings.goal - today.p));
     if ($('homePips').innerHTML !== pips) $('homePips').innerHTML = pips;
-    $('homeNext').textContent = todos.length ? `Next: ${todos[0]}` : 'No tasks lined up';
+    const open = openTasks(), biz = open.filter(t => t.biz).length, k = dayKey();
+    $('homeNext').textContent = open.length ? `Next: ${open[0].text}` : 'No tasks lined up';
+    $('homeTasks').textContent = biz ? `${biz} ${biz === 1 ? 'task' : 'tasks'}` : '';
+    $('homeHabits').textContent = habits.length ? `${habits.filter(h => habitDone(h, k)).length} of ${habits.length} today` : '';
   }
 
   // The farm is its own page in a frame: loaded when opened, thrown away when closed
@@ -1985,6 +2518,10 @@
     document.body.classList.remove('focus');
     $('home').inert = next !== 'home';
     [$('pomo'), $('tools')].forEach(el => { el.inert = next !== 'pomodoro'; });
+    $('appAscentis').inert = next !== 'ascentis';
+    $('appHabits').inert = next !== 'habits';
+    if (next === 'ascentis') { creditFocus(); renderAscentis(); $('appAscentis').scrollTop = 0; }
+    if (next === 'habits') { creditFocus(); habitBack = 0; $('habitNote').textContent = ''; renderHabits(); $('appHabits').scrollTop = 0; }
     if (next === 'pomodoro') { applyBackground(settings.bg); wake(); }
     render();
     if (animate) {
@@ -1994,8 +2531,223 @@
     if (next !== 'farm') setTimeout(() => { if (app !== 'farm') $('farm').querySelector('iframe')?.remove(); }, 400);
   }
   window.addEventListener('hashchange', openApp);
-  $('goHome').onclick = $('farmHome').onclick = goHome;
+  $('goHome').onclick = goHome;
+  document.querySelectorAll('.home-btn').forEach(b => b.onclick = goHome);
   $('homeFullscreen').onclick = toggleFullscreen;
+
+  // ---- Sync between devices (Firebase) ----
+  // Everything is still saved on this device first, so the page works signed out and offline.
+  // The data is flattened to small entries. Totals (focus time, tracker counts) are sent as "add this much",
+  // so two devices counting at once both count. Everything else: the latest change wins.
+  // `sent` remembers what this device last had in common with the account, so only differences are sent.
+  const FIREBASE = {
+    apiKey: 'AIzaSyDDjSMMrXl3uyOgmpT9O1p5VIe8EbJMmoA', authDomain: 'ascentis-home.firebaseapp.com', projectId: 'ascentis-home',
+    storageBucket: 'ascentis-home.firebasestorage.app', messagingSenderId: '705946407261', appId: '1:705946407261:web:0443af8f122b41012098b4',
+  };
+  const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+  const SHARED_SETTINGS = ['pomodoro', 'short', 'long', 'every', 'goal', 'auto']; // looks and sounds stay per device
+  const sync = { fb: null, auth: null, db: null, user: null, stop: null, live: false, state: 'off', error: '' };
+  let sent = load('pomo.sync', null); // { uid, data }
+
+  const isTotal = path => path[1] === 'counts' || (path[1] === 'stats' && path[3] !== 'g');
+  const tidy = v => JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+
+  // Totals are sums of fractions, so allow for rounding
+  const same = (key, a, b) => isTotal(JSON.parse(key)) ? Math.abs((a || 0) - (b || 0)) < 1e-6 : a === b;
+
+  // This device's data as { '["doc","field",...]': value }
+  function flatten() {
+    const out = {}, put = (v, ...path) => { if (v !== undefined) out[JSON.stringify(path)] = v; };
+    const month = k => `days-${k.slice(0, 7)}`;
+    tasks.forEach(t => put(tidy(t), `tasks-${new Date(t.at || 0).getFullYear()}`, 'tasks', t.id));
+    trackers.forEach(t => put(tidy(t), 'core', 'trackers', t.id));
+    habits.forEach(h => put(tidy(h), 'core', 'habits', h.id));
+    Object.entries(trophies).forEach(([id, at]) => put(at, 'core', 'trophies', id));
+    put(tidy(meta), 'core', 'meta');
+    put(tidy(Object.fromEntries(SHARED_SETTINGS.map(k => [k, settings[k]]))), 'core', 'settings');
+    Object.entries(habitLog).forEach(([k, d]) => Object.keys(d).forEach(id => put(1, month(k), 'habitLog', k, id)));
+    Object.entries(counts).forEach(([k, d]) => Object.entries(d).forEach(([id, n]) => put(n, month(k), 'counts', k, id)));
+    Object.entries(stats).forEach(([k, d]) => Object.entries(d).forEach(([f, v]) => {
+      if (f === 't') Object.entries(v).forEach(([name, sec]) => put(sec, month(k), 'stats', k, 't', `~${name}`));
+      else if (typeof v === 'number' || typeof v === 'boolean') put(v, month(k), 'stats', k, f);
+    }));
+    return out;
+  }
+
+  // And back again. Records that are still around are updated in place, since an open dialog may be holding one
+  function unflatten(flat) {
+    const got = { tasks: [], trackers: [], habits: [], trophies: {}, habitLog: {}, counts: {}, stats: {} };
+    for (const [key, v] of Object.entries(flat)) {
+      const [, kind, a, b, c] = JSON.parse(key);
+      try {
+        if (kind === 'tasks' || kind === 'trackers' || kind === 'habits') got[kind].push(JSON.parse(v));
+        else if (kind === 'meta' || kind === 'settings') got[kind] = JSON.parse(v);
+        else if (kind === 'trophies') got.trophies[a] = v;
+        else if (kind === 'habitLog') (got.habitLog[a] ||= {})[b] = 1;
+        else if (kind === 'counts') { if (v > 1e-6) (got.counts[a] ||= {})[b] = Math.round(v * 100) / 100; }
+        else if (kind === 'stats') {
+          const d = got.stats[a] ||= { s: 0, p: 0 };
+          if (b === 't') { if (v > 1e-6) (d.t ||= {})[c.slice(1)] = v; }
+          else d[b] = typeof v === 'number' ? Math.max(0, v) : v;
+        }
+      } catch {}
+    }
+    const keep = (old, fresh) => fresh.sort((a, b) => a.id < b.id ? -1 : 1).map(x => {
+      const o = old.find(y => y.id === x.id);
+      if (!o) return x;
+      Object.keys(o).forEach(k => delete o[k]);
+      return Object.assign(o, x);
+    });
+    tasks = keep(tasks, got.tasks);
+    trackers = keep(trackers, got.trackers);
+    habits = keep(habits, got.habits);
+    ({ trophies, habitLog, counts, stats } = got);
+    if (got.meta) meta = got.meta;
+    const was = settings[mode];
+    Object.assign(settings, got.settings);
+    if (!endAt && remaining === was * 60) remaining = settings[mode] * 60;
+    [['stats', stats], ['tasks', tasks], ['trackers', trackers], ['counts', counts], ['habits', habits], ['habitLog', habitLog],
+      ['trophies', trophies], ['meta', meta], ['settings', settings]].forEach(([k, v]) => { try { localStorage.setItem(`pomo.${k}`, JSON.stringify(v)); } catch {} });
+  }
+
+  const saveSent = data => {
+    sent = { uid: sync.user.uid, data };
+    try { localStorage.setItem('pomo.sync', JSON.stringify(sent)); } catch {}
+  };
+  const linked = () => !!sync.user && sent?.uid === sync.user.uid;
+
+  // Send whatever changed here since last time. Firestore queues it if we're offline
+  function syncPush() {
+    if (!linked() || sync.state === 'bad') return;
+    creditFocus();
+    const { doc, setDoc, increment, deleteField } = sync.fb, here = flatten(), before = sent.data, docs = {}, keys = [];
+    for (const key of new Set([...Object.keys(here), ...Object.keys(before)])) {
+      if (same(key, here[key], before[key])) continue;
+      keys.push(key);
+      const path = JSON.parse(key);
+      const value = isTotal(path) ? increment((here[key] || 0) - (before[key] || 0)) : key in here ? here[key] : deleteField();
+      let at = docs[path[0]] ||= {};
+      path.slice(1, -1).forEach(p => { at = at[p] ||= {}; });
+      at[path.at(-1)] = value;
+    }
+    if (!Object.keys(docs).length) return;
+    Object.entries(docs).forEach(([id, data]) =>
+      setDoc(doc(sync.db, 'users', sync.user.uid, 'data', id), data, { merge: true }).catch(e => {
+        // Refused: count this part as unsent again, so it isn't mistaken for something deleted elsewhere
+        const data = { ...sent.data };
+        keys.filter(k => JSON.parse(k)[0] === id).forEach(k => {
+          if (isTotal(JSON.parse(k))) data[k] = (data[k] || 0) - ((here[k] || 0) - (before[k] || 0));
+          else if (k in before) data[k] = before[k]; else delete data[k];
+        });
+        saveSent(data);
+        syncFailed(e);
+      }));
+    saveSent(here);
+  }
+
+  // Take in what the account has, keeping anything changed here that hasn't been sent yet
+  function syncPull(snap) {
+    const there = {};
+    snap.forEach(d => {
+      const walk = (v, path) => v && typeof v === 'object' ? Object.entries(v).forEach(([k, x]) => walk(x, [...path, k])) : (there[JSON.stringify(path)] = v);
+      walk(d.data(), [d.id]);
+    });
+    creditFocus();
+    const first = !linked(), empty = !Object.keys(there).length, here = flatten(), base = first || empty ? {} : sent.data, next = {};
+    if (first) { // keep a copy of how this device was before it joined
+      try { localStorage.setItem('pomo.before-sync', JSON.stringify({ app: 'pomodoro', version: 2, exported: new Date().toISOString(), settings, stats, tasks, trackers, counts, habits, habitLog, trophies, meta, wall: wallIndex })); } catch {}
+      // A new device's starter habit shouldn't bring back one that was deleted
+      const starter = JSON.stringify(['core', 'habits', 'business']);
+      if (!empty && !there[starter] && here[starter] === tidy(STARTER_HABIT)) delete here[starter];
+    }
+    for (const key of new Set([...Object.keys(here), ...Object.keys(there)])) {
+      const mine = here[key], theirs = there[key], old = base[key];
+      if (isTotal(JSON.parse(key))) next[key] = (theirs || 0) + (mine || 0) - (old || 0);
+      else {
+        const v = first && theirs !== undefined ? theirs : mine !== old ? mine : theirs;
+        if (v !== undefined) next[key] = v;
+      }
+    }
+    unflatten(next);
+    saveSent(there);
+    renderTodos();
+    if (!document.activeElement?.closest('#taskList li, .step')) renderAscentis(); // don't wipe what's being typed
+    renderHabits();
+    render();
+    const unsent = Object.keys({ ...next, ...there }).filter(k => !same(k, next[k], there[k]));
+    if (unsent.length) syncSoon(first ? 0 : unsent.every(k => JSON.parse(k)[1] === 'stats') ? 60000 : 700);
+  }
+
+  function syncFailed(e) {
+    sync.error = e.code === 'permission-denied' ? 'The database is refusing access. Check that the rules are published in Firebase.' : `Something went wrong (${e.code || e.message}).`;
+    sync.stop?.();
+    showSync('bad');
+  }
+
+  function showSync(state = sync.state) {
+    sync.state = state;
+    $('syncBtn').className = `icon ${state === 'off' ? '' : state}`;
+    $('syncIn').hidden = !!sync.user;
+    $('syncOut').hidden = !sync.user;
+    $('syncText').textContent = state === 'bad' ? `${sync.error} Your data is still saved on this device.`
+      : !sync.user ? 'Sign in on each device to see the same tasks, habits, dashboard and focus time everywhere. Each account only sees its own data.'
+      : `Signed in as ${sync.user.email}. ${state === 'ok' ? 'Everything is up to date.' : navigator.onLine ? 'Syncing…' : "You're offline. Changes will sync when you're back."}`;
+  }
+
+  function syncUser(user) {
+    sync.stop?.();
+    sync.stop = null;
+    sync.live = false;
+    sync.user = user;
+    if (!user) return showSync('off');
+    if (sent && sent.uid !== user.uid) {
+      if (!confirm(`This device has another account's data on it. Replace it with the data from ${user.email}?`)) return sync.fb.signOut(sync.auth);
+      unflatten({});
+      habits = [{ ...STARTER_HABIT }];
+      sent = null;
+      localStorage.removeItem('pomo.sync');
+    }
+    showSync('busy');
+    const { onSnapshot, collection } = sync.fb;
+    sync.stop = onSnapshot(collection(sync.db, 'users', user.uid, 'data'), { includeMetadataChanges: true }, snap => {
+      // Until the server has answered once, the local cache may be empty or old: don't trust it
+      if (!snap.metadata.fromCache) sync.live = true;
+      if (sync.live) syncPull(snap);
+      showSync(snap.metadata.fromCache || snap.metadata.hasPendingWrites ? 'busy' : 'ok');
+    }, syncFailed);
+    if (linked()) syncSoon(0);
+  }
+
+  async function startSync() {
+    if (sync.fb) return;
+    const [a, b, c] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${FIREBASE_SDK}firebase-${m}.js`)));
+    const fb = { ...a, ...b, ...c }, base = fb.initializeApp(FIREBASE);
+    sync.auth = fb.getAuth(base);
+    sync.db = fb.initializeFirestore(base, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) });
+    if (['localhost', '127.0.0.1'].includes(location.hostname) && location.search === '?emulator') { // testing only
+      fb.connectAuthEmulator(sync.auth, `http://${location.hostname}:9099`, { disableWarnings: true });
+      fb.connectFirestoreEmulator(sync.db, location.hostname, 8085);
+    }
+    sync.fb = fb;
+    fb.onAuthStateChanged(sync.auth, syncUser);
+  }
+  $('syncBtn').onclick = () => { showSync(); $('syncDlg').showModal(); };
+  $('syncIn').onclick = async () => {
+    if (!sync.fb) {
+      $('syncText').textContent = 'Connecting…';
+      try { await startSync(); } catch { $('syncText').textContent = "Couldn't reach Firebase. Check your connection and try again."; return; }
+    }
+    try { await sync.fb.signInWithPopup(sync.auth, new sync.fb.GoogleAuthProvider()); }
+    catch (e) {
+      if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return;
+      $('syncText').textContent = e.code === 'auth/unauthorized-domain' ? `Add ${location.hostname} to the authorized domains in Firebase first.`
+        : e.code === 'auth/popup-blocked' ? 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.' : `Couldn't sign in (${e.code || e.message}).`;
+    }
+  };
+  $('syncOut').onclick = async () => { syncPush(); await sync.fb.signOut(sync.auth); showSync('off'); };
+  window.addEventListener('offline', () => { if (sync.user) showSync('busy'); });
+  // The short wait means a tab that's closing doesn't start a send it can't finish: it goes next time instead
+  document.addEventListener('visibilitychange', () => { if (document.hidden) syncSoon(300); });
 
   // ---- Wire up ----
   document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -2043,7 +2795,7 @@
   });
   // Stop a focused button from also "clicking" on space after the shortcut above handled it
   document.addEventListener('keyup', e => {
-    if (e.code === 'Space' && e.target.tagName === 'BUTTON' && !document.querySelector('dialog[open]')) e.preventDefault();
+    if (e.code === 'Space' && e.target.tagName === 'BUTTON' && app === 'pomodoro' && !document.querySelector('dialog[open]')) e.preventDefault();
   });
 
   remaining = settings.pomodoro * 60;
@@ -2053,6 +2805,7 @@
   renderClock();
   openApp();
   requestAnimationFrame(() => document.body.classList.add('ready'));
+  startSync().catch(() => {}); // offline or blocked: everything still works on this device
   setInterval(renderClock, 1000);
   updateStatsDot();
   setInterval(updateStatsDot, 60 * 1000);
