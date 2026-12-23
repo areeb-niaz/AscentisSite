@@ -374,9 +374,87 @@
     font-size: clamp(26px, 5vw, 44px); font-weight: 700; white-space: nowrap;
     text-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 30px rgba(120,255,150,0.5);
   }
+
+  /* ---- Home screen: covers the pomodoro page, which keeps running underneath ---- */
+  #home {
+    position: fixed; inset: 0; z-index: 40; display: flex; gap: clamp(20px, 4vw, 64px); padding: 22px;
+    background: #0a2a1c url('home-background.jpg') center / cover;
+    text-shadow: 0 1px 14px rgba(0,20,12,0.45);
+  }
+  #home::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2,20,16,0.28), rgba(2,20,16,0.1) 40%, rgba(2,16,10,0.42)); }
+  #home > * { position: relative; }
+  body.ready #home { transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+  body:not([data-view="home"]) #home { opacity: 0; transform: scale(1.06); visibility: hidden; transition: none; }
+
+  .rail {
+    flex: none; width: 92px; padding: 22px 0 14px; border-radius: 30px;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+    background: rgba(3, 22, 16, 0.5); backdrop-filter: blur(24px) saturate(1.3);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
+  }
+  #railTime { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  #railWx { text-align: center; font-size: 17px; font-weight: 600; line-height: 1.4; }
+  #railWx span { display: block; font-size: 24px; }
+  .rail .icon { margin-top: auto; opacity: 0.85; }
+  .rail .icon:hover { opacity: 1; }
+  .rail .icon svg { width: 25px; height: 25px; }
+
+  .desk { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 14px 18px 0; }
+  .day { font-size: clamp(52px, 9vw, 128px); font-weight: 500; letter-spacing: -0.055em; line-height: 0.95; }
+  .date { font-size: clamp(18px, 2vw, 26px); font-weight: 500; margin-top: 12px; opacity: 0.92; }
+  .dock { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .apps { display: flex; flex-wrap: wrap; gap: clamp(20px, 2.6vw, 38px); }
+  .app { width: clamp(104px, 11vw, 148px); color: #fff; text-decoration: none; text-align: center; border-radius: 34px; outline: none; }
+  .app .face {
+    display: block; width: 100%; aspect-ratio: 1; border-radius: 25%; overflow: hidden;
+    box-shadow: 0 14px 34px rgba(0,18,10,0.42), inset 0 0 0 1px rgba(255,255,255,0.18);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1);
+  }
+  .app .face svg { display: block; width: 100%; height: 100%; }
+  .app:hover .face { transform: translateY(-5px); }
+  .app:active .face { transform: scale(0.94); }
+  .app:focus-visible .face { outline: 3px solid #fff; outline-offset: 5px; }
+  .app b { display: block; margin-top: 14px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .app small { display: block; height: 20px; font-size: 14px; font-weight: 500; opacity: 0.85; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .today {
+    flex: 0 1 330px; min-width: 0; margin-bottom: 20px; padding: 20px 22px; border-radius: 28px;
+    background: rgba(3, 22, 16, 0.5); backdrop-filter: blur(24px) saturate(1.3);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);
+  }
+  .today .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  #homeFocus { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+  #homeGoal, #homeNext { font-size: 15px; font-weight: 500; opacity: 0.85; }
+  #homeNext { margin-top: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #homePips { display: flex; gap: 5px; margin-top: 12px; }
+  #homePips i { flex: 1; height: 6px; border-radius: 9px; background: rgba(255,255,255,0.18); }
+  #homePips i.on { background: #f2dfb4; }
+
+  #farm { position: fixed; inset: 0; z-index: 30; background: #000; visibility: hidden; }
+  body[data-view="farm"] #farm { visibility: visible; }
+  #farm iframe { display: block; width: 100%; height: 100%; border: 0; }
+  #farmHome { position: absolute; right: 20px; bottom: 20px; width: 36px; height: 36px; transition: opacity .5s; }
+  #farmHome svg { width: 24px; height: 24px; }
+  #farm.idle #farmHome:not(:focus-visible) { opacity: 0; pointer-events: none; }
+
+  /* The colored card that grows out of an icon when its app opens */
+  #splash { position: fixed; z-index: 45; pointer-events: none; display: none; }
+
+  @media (max-width: 700px) {
+    #home { flex-direction: column; padding: 14px; gap: 26px; }
+    .rail { width: 100%; flex-direction: row; padding: 10px 12px 10px 20px; border-radius: 24px; }
+    #railWx span { display: inline; font-size: 18px; }
+    .rail .icon { margin: 0 0 0 auto; }
+    .desk { padding: 0 6px 10px; }
+    .dock { flex-direction: column-reverse; align-items: stretch; gap: 26px; }
+    .today { flex: none; margin: 0; }
+    .app b { font-size: 15px; }
+  }
+  @media (max-height: 520px) { .day { font-size: 52px; } .today { margin-bottom: 0; } .app { width: 96px; } }
+  @media (prefers-reduced-motion: reduce) { body.ready #home, .app .face { transition: none; } }
 </style>
 </head>
-<body>
+<body data-view="home">
   <div class="bg" id="bgA"></div>
   <div class="bg" id="bgB"></div>
   <canvas id="live"></canvas>
@@ -384,7 +462,58 @@
   <div class="grain" id="grain"></div>
   <div class="shade"></div>
 
-  <main>
+  <section id="home" aria-label="Home">
+    <div class="rail">
+      <div id="railTime"></div>
+      <div id="railWx"></div>
+      <button class="icon" id="homeFullscreen" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="desk">
+      <div><div class="day" id="homeDay"></div><div class="date" id="homeDate"></div></div>
+      <div class="dock">
+        <!-- To add an app: a link here, plus an entry in APPS in the script -->
+        <nav class="apps" aria-label="Apps">
+          <a class="app" href="#pomodoro">
+            <span class="face"><svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs><linearGradient id="gPomo" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ff9a4d"/><stop offset=".5" stop-color="#e8402a"/><stop offset="1" stop-color="#7c1238"/></linearGradient></defs>
+              <rect width="120" height="120" fill="url(#gPomo)"/>
+              <circle cx="60" cy="60" r="33" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="9"/>
+              <circle id="homeRing" cx="60" cy="60" r="33" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90 60 60)"/>
+              <path d="M60 44v16l10 7" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg></span>
+            <b>Pomodoro</b><small id="homeTimer"></small>
+          </a>
+          <a class="app" href="#farm">
+            <span class="face"><svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27406b"/><stop offset=".6" stop-color="#c9788a"/><stop offset="1" stop-color="#ffc98a"/></linearGradient>
+                <linearGradient id="gField" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3bd55"/><stop offset="1" stop-color="#b8701c"/></linearGradient>
+              </defs>
+              <rect width="120" height="76" fill="url(#gSky)"/>
+              <circle cx="42" cy="68" r="15" fill="#fff0c4"/>
+              <rect y="74" width="120" height="46" fill="url(#gField)"/>
+              <path d="M48.6 74 L-55 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M50.8 74 L-38 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M53.0 74 L-21 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M55.2 74 L-4 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M57.4 74 L13 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M59.6 74 L30 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M61.8 74 L47 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M64.0 74 L64 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2"/><path d="M66.2 74 L81 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M68.4 74 L98 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M70.6 74 L115 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M72.8 74 L132 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M75.0 74 L149 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M77.2 74 L166 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/><path d="M79.4 74 L183 122" stroke="#8a4d12" stroke-opacity=".55" stroke-width="2.2"/>
+              <g stroke="#1d1a2b" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M86 38 77 82M86 38l9 44M82.5 55h7M80 68h12"/></g>
+              <g fill="#1d1a2b" transform="translate(86 36)"><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(0)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(45)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(90)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(135)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(180)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(225)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(270)"/><path d="M0 -2.5 L2.6 -12.5 L-2.6 -12.5Z" transform="rotate(315)"/><circle r="3"/><path d="M4 -1.2 H17 V-6 L24 -7 V7 L17 6 V1.2 H4Z"/></g>
+            </svg></span>
+            <b>Windrow Farm</b><small></small>
+          </a>
+        </nav>
+        <div class="today">
+          <div class="line"><span id="homeFocus"></span><span id="homeGoal"></span></div>
+          <div id="homePips"></div>
+          <div id="homeNext"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="farm">
+    <button class="icon" id="farmHome" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+  </div>
+  <div id="splash"></div>
+
+  <main id="pomo">
     <div class="modes fadeable">
       <button class="mode active" data-mode="pomodoro">pomodoro</button>
       <button class="mode" data-mode="short">short break</button>
@@ -417,6 +546,7 @@
   <div id="clock" class="corner fadeable"><div class="big" id="clockTime"></div><div id="greeting"></div></div>
   <div id="weather" class="corner fadeable"></div>
   <div id="tools" class="corner fadeable">
+    <button class="icon" id="goHome" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
     <button class="icon" data-bg="lava" title="Lava lamp">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5L18 16H6zM7.5 16 6 21.5h12L16.5 16"/><circle cx="12" cy="11" r="1.5" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -427,7 +557,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>
     </button>
     <button class="icon" id="fullscreen" title="Fullscreen (F)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path id="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>
 
@@ -540,6 +670,7 @@
   let settings = { ...DEFAULTS, ...load('pomo.settings', {}) };
   let wallIndex = load('pomo.wall', 0) % WALLPAPERS.length;
   let mode = 'pomodoro';
+  let app = 'home';      // which app is open: see APPS
   let completedPomos = 0;
   let remaining = settings.pomodoro * 60;
   let endAt = null;      // timestamp when running; null when paused
@@ -995,6 +1126,7 @@
   ['pointercancel', 'blur'].forEach(ev => window.addEventListener(ev, () => { live.hold = null; }));
 
   function drawLive(now) {
+    if (app !== 'pomodoro') { live.raf = 0; return; } // nothing to see; openApp starts it again
     live.raf = requestAnimationFrame(drawLive);
     if (now - live.last < 31) return; // about 30 frames a second
     const dt = Math.min(0.1, (now - live.last) / 1000);
@@ -1090,7 +1222,6 @@
 
   function render() {
     timeEl.textContent = fmt(remaining);
-    document.title = `${fmt(remaining)} · ${LABELS[mode]}`;
     toggleBtn.textContent = endAt ? 'pause' : 'start';
     document.body.classList.toggle('running', !!endAt);
 
@@ -1106,6 +1237,7 @@
       : today.p >= settings.goal ? GREETINGS.goalDone : GREETINGS.pomodoro;
 
     document.querySelectorAll('.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    renderHome();
   }
 
   function setMode(m, { autostart = false } = {}) {
@@ -1176,7 +1308,7 @@
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       const busy = document.querySelector('dialog[open]') || document.activeElement === $('todoInput');
-      if (endAt && settings.focus && !busy) document.body.classList.add('focus');
+      if (endAt && settings.focus && !busy && app === 'pomodoro') document.body.classList.add('focus');
     }, 3000);
   }
   ['mousemove', 'mousedown', 'keydown', 'touchstart', 'wheel'].forEach(ev =>
@@ -1185,6 +1317,10 @@
   // ---- Clock ----
   function renderClock() {
     $('clockTime').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const now = new Date();
+    $('railTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]\.?m\.?$/i, '');
+    $('homeDay').textContent = now.toLocaleDateString([], { weekday: 'long' });
+    $('homeDate').textContent = now.toLocaleDateString([], { month: 'long', day: 'numeric' });
   }
 
   // ---- Fullscreen ----
@@ -1195,7 +1331,7 @@
     else document.documentElement.requestFullscreen?.().catch(() => {});
   }
   document.addEventListener('fullscreenchange', () =>
-    $('fsPath').setAttribute('d', document.fullscreenElement ? FS_EXIT : FS_ENTER));
+    document.querySelectorAll('.fsPath').forEach(p => p.setAttribute('d', document.fullscreenElement ? FS_EXIT : FS_ENTER)));
 
   // ---- Stats panel ----
   function renderStats() {
@@ -1389,6 +1525,7 @@
       let [icon, text] = WX[c.weather_code] || ['', ''];
       if (!c.is_day && c.weather_code <= 1) icon = '🌙';
       const r = Math.round;
+      $('railWx').innerHTML = `<span>${icon}</span> ${r(c.temperature_2m)}°`;
       $('weather').innerHTML = `
         <div class="big">${icon} ${r(c.temperature_2m)}°</div>
         <div class="sub">${text} · feels ${r(c.apparent_temperature)}°</div>
@@ -1770,6 +1907,96 @@
     renderTodos();
   });
 
+  // ---- Home screen and apps ----
+  // The address picks the app (#pomodoro, #farm, nothing = home), so refresh and the back button work.
+  // The timer lives in this page, so it keeps running whichever app is open.
+  const APPS = {
+    home: { title: 'Home' },
+    pomodoro: { title: 'Pomodoro', color: 'linear-gradient(150deg, #ff9a4d, #e8402a 50%, #7c1238)' },
+    farm: { title: 'Windrow Farm', color: 'linear-gradient(180deg, #27406b, #c9788a 40%, #ffc98a 62%, #f3bd55 63%, #b8701c)' },
+  };
+  const goHome = () => { if (app !== 'home') location.hash = ''; };
+
+  function renderHome() {
+    document.title = endAt || app === 'pomodoro' ? `${fmt(remaining)} · ${LABELS[mode]}` : APPS[app].title;
+    const today = getDay(new Date()), total = settings[mode] * 60;
+    const started = endAt || remaining < total;
+    $('homeTimer').textContent = started ? `${fmt(remaining)} ${endAt ? LABELS[mode] : 'paused'}` : '';
+    $('homeRing').setAttribute('stroke-dasharray', `${started ? Math.max(1, (1 - remaining / total) * 100) : 72} 100`);
+    $('homeFocus').textContent = `${fmtDur(today.s)} focused`;
+    $('homeGoal').textContent = `${today.p} / ${settings.goal}`;
+    const pips = '<i class="on"></i>'.repeat(Math.min(today.p, settings.goal)) + '<i></i>'.repeat(Math.max(0, settings.goal - today.p));
+    if ($('homePips').innerHTML !== pips) $('homePips').innerHTML = pips;
+    $('homeNext').textContent = todos.length ? `Next: ${todos[0]}` : 'No tasks lined up';
+  }
+
+  // The farm is its own page in a frame: loaded when opened, thrown away when closed
+  let farmIdle;
+  function farmAwake() {
+    $('farm').classList.remove('idle');
+    clearTimeout(farmIdle);
+    farmIdle = setTimeout(() => $('farm').classList.add('idle'), 3000);
+  }
+  function loadFarm() {
+    if ($('farm').querySelector('iframe')) return;
+    const f = document.createElement('iframe');
+    f.src = 'windrow-farm.html';
+    f.title = 'Windrow Farm';
+    f.allow = 'fullscreen; screen-wake-lock';
+    f.onload = () => {
+      const w = f.contentWindow;
+      ['mousemove', 'mousedown', 'touchstart'].forEach(ev => w.addEventListener(ev, farmAwake, { passive: true }));
+      w.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'h' || e.key === 'H') goHome();
+        else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+      });
+      farmAwake();
+    };
+    $('farm').prepend(f);
+  }
+
+  let opening = 0;
+  async function openApp() {
+    const id = location.hash.slice(1), next = id in APPS ? id : 'home', turn = ++opening;
+    const icon = document.querySelector(`.app[href="#${next}"] .face`), splash = $('splash');
+    const fromHome = document.body.dataset.view === 'home' && document.body.classList.contains('ready');
+    app = next;
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    if (next === 'farm') loadFarm();
+    splash.getAnimations().forEach(a => a.cancel());
+    splash.style.display = 'none';
+
+    // Grow a card out of the icon until it fills the screen, then fade it off the app
+    const animate = icon && fromHome && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate) {
+      const b = icon.getBoundingClientRect();
+      splash.style.background = APPS[next].color;
+      splash.style.display = 'block';
+      try {
+        await splash.animate([
+          { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, borderRadius: `${b.width / 4}px` },
+          { left: 0, top: 0, width: '100vw', height: '100vh', borderRadius: 0 },
+        ], { duration: 380, easing: 'cubic-bezier(.3,.7,.1,1)', fill: 'forwards' }).finished;
+      } catch {}
+      if (turn !== opening) return;
+    }
+    document.body.dataset.view = next;
+    document.body.classList.remove('focus');
+    $('home').inert = next !== 'home';
+    [$('pomo'), $('tools')].forEach(el => { el.inert = next !== 'pomodoro'; });
+    if (next === 'pomodoro') { applyBackground(settings.bg); wake(); }
+    render();
+    if (animate) {
+      try { await splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' }).finished; } catch {}
+      if (turn === opening) splash.style.display = 'none';
+    }
+    if (next !== 'farm') setTimeout(() => { if (app !== 'farm') $('farm').querySelector('iframe')?.remove(); }, 400);
+  }
+  window.addEventListener('hashchange', openApp);
+  $('goHome').onclick = $('farmHome').onclick = goHome;
+  $('homeFullscreen').onclick = toggleFullscreen;
+
   // ---- Wire up ----
   document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   toggleBtn.onclick = () => {
@@ -1808,8 +2035,10 @@
   document.addEventListener('keydown', e => {
     if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'f' || e.key === 'F') return toggleFullscreen();
+    if (e.key === 'h' || e.key === 'H') return goHome();
+    if (app !== 'pomodoro') return;
     if (e.code === 'Space') { e.preventDefault(); toggleBtn.click(); }
-    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     else if (e.key === 'n' || e.key === 'N') pickBackground('wall');
   });
   // Stop a focused button from also "clicking" on space after the shortcut above handled it
@@ -1822,6 +2051,8 @@
   renderTodos();
   render();
   renderClock();
+  openApp();
+  requestAnimationFrame(() => document.body.classList.add('ready'));
   setInterval(renderClock, 1000);
   updateStatsDot();
   setInterval(updateStatsDot, 60 * 1000);
