@@ -502,6 +502,11 @@
   .spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-top: 14px; }
   .spark i { flex: 1; min-height: 3px; border-radius: 3px; background: rgba(255,255,255,0.16); }
   .spark i.has { background: #5fae9b; }
+  .tracker small { display: block; margin-top: 8px; font-size: 13px; font-weight: 500; opacity: 0.8; }
+  .deadline { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px 36px; padding-bottom: 18px; }
+  .deadline .next { flex: 1 1 200px; min-width: 0; align-self: center; }
+  .deadline .next b { display: block; font-size: 17px; font-weight: 600; line-height: 1.35; margin: 2px 0; overflow-wrap: anywhere; }
+  .deadline .late { color: #ffb394; opacity: 1; }
   .step { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
   .step button { flex: none; width: 38px; height: 38px; border-radius: 12px; font-size: 20px; line-height: 1; background: rgba(255,255,255,0.1); }
   .step button:hover { background: rgba(255,255,255,0.2); }
@@ -525,6 +530,11 @@
   .due { position: relative; flex: none; padding: 4px 6px !important; font-size: 13px !important; font-weight: 500 !important; }
   .due input { position: absolute; inset: 0; opacity: 0; pointer-events: none; width: 100%; }
   .due.late { color: #ffb394; }
+  .due.mark { padding: 4px 9px !important; border-radius: 8px; background: rgba(242,223,180,0.18) !important; color: #f2dfb4 !important; font-weight: 700 !important; }
+  .due.late.mark { background: #ffb394 !important; color: #2b130a !important; }
+  .tasks .addrow { max-width: none; } .tasks .addrow .pill { flex: none; }
+  dialog textarea.full { display: block; resize: vertical; line-height: 1.45; }
+  #pasteNote { min-height: 21px; font-size: 14px; line-height: 1.5; }
   .act { flex: none; padding: 4px 6px !important; font-size: 13px !important; opacity: 0.8; border-radius: 8px; }
   .act:hover { opacity: 1; background: rgba(255,255,255,0.14) !important; }
   @media (hover: hover) {
@@ -532,6 +542,12 @@
     .tasks li:hover .act, .tasks li:hover .due.none, .tasks li:focus-within .act, .tasks li:focus-within .due.none { opacity: 0.85; }
   }
   .none-yet { padding: 14px 4px 4px; font-size: 15px; opacity: 0.75; }
+  @media (max-width: 539px) { /* the name gets its own line, the buttons go under it */
+    #taskList.stack li:not(.was) { flex-wrap: wrap; row-gap: 2px; }
+    #taskList.stack li:not(.was) .text { flex-basis: calc(100% - 44px); }
+    #taskList.stack li:not(.was) [data-act=focus] { margin-left: 30px; }
+    #taskList.stack .due { margin-left: auto; }
+  }
   .tasks h3 { font-size: 14px; font-weight: 600; opacity: 0.7; margin-top: 20px; }
 
   .habits { padding: 20px 22px; }
@@ -709,7 +725,7 @@
       <div>
         <div class="head"><h2>Tasks</h2><div class="picks"><button class="pill" data-list="biz">Ascentis</button><button class="pill" data-list="me">Personal</button></div></div>
         <div class="panel tasks">
-          <input class="field" id="taskInput" maxlength="200" autocomplete="off">
+          <div class="addrow"><input class="field" id="taskInput" maxlength="200" autocomplete="off"><button class="pill" id="pasteOpen">Paste list</button></div>
           <div id="taskList"></div>
         </div>
       </div>
@@ -790,9 +806,18 @@
       <h2>Tracker</h2>
       <input class="full" id="tName" maxlength="60" placeholder="What are you tracking?" aria-label="Name" required>
       <div class="row"><label for="tGoal">Goal (optional)</label><input type="number" id="tGoal" min="0" step="any"></div>
-      <div class="row"><label for="tPer">Resets every</label><select id="tPer"><option value="day">day</option><option value="week">week</option><option value="month">month</option></select></div>
+      <div class="row"><label for="tPer">Reset period</label><select id="tPer"><option value="day">day</option><option value="week">week</option><option value="month">month</option><option value="all">all time</option></select></div>
       <div class="row"><label for="tMoney">Show as money</label><input type="checkbox" id="tMoney"></div>
       <div class="actions"><button type="button" class="danger" id="tDelete">delete</button><button type="button" data-close>cancel</button><button type="submit" class="primary">save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="pasteDlg">
+    <form method="dialog">
+      <h2>Paste list</h2>
+      <textarea class="full" id="pasteText" rows="9" placeholder="Task | 2027-01-31" aria-label="Tasks, one per line"></textarea>
+      <p id="pasteNote" role="status"></p>
+      <div class="actions"><button type="button" data-close>close</button><button type="submit" class="primary">add tasks</button></div>
     </form>
   </dialog>
 
@@ -2215,7 +2240,7 @@
   onEnter($('todoInput'), text => addTask(text, false));
 
   // ---- Ascentis: trackers you set up yourself, plus tasks ----
-  // tracker = { id, name, goal, per: day/week/month, money }, counts = { 'YYYY-MM-DD': { trackerId: amount } }
+  // tracker = { id, name, goal, per: day/week/month/all, money, total: all-time target, role: which SETUP entry it is }, counts = { 'YYYY-MM-DD': { trackerId: amount } }
   let trackers = load('pomo.trackers', []);
   let counts = load('pomo.counts', {});
   let taskTab = 'biz';
@@ -2224,15 +2249,70 @@
     { name: 'Calls', per: 'week' }, { name: 'Videos made', per: 'week' }, { name: 'Clients signed', per: 'month' },
     { name: 'Revenue', per: 'month', money: true },
   ];
-  const PER = { day: 'today', week: 'this week', month: 'this month' };
+  const PER = { day: 'today', week: 'this week', month: 'this month', all: 'all time' };
+  const DEADLINE = '2027-02-28';
+  // The dashboard's own trackers. They're added once, reusing any tracker that already has the name (or the `was` name).
+  // `role` stays with a tracker when it's renamed or synced, so a second device can tell it's the same one
+  const SETUP = [
+    { role: 'venues', name: 'Venues contacted', per: 'week', goal: 10, total: 45, was: 'Emails sent' },
+    { role: 'list', name: 'Venues on my list', per: 'all', goal: 45 },
+    { role: 'replies', name: 'Interested replies', per: 'all', goal: 3 },
+    { role: 'quotes', name: 'Quotes sent', per: 'all' },
+    { role: 'clients', name: 'Paying clients', per: 'all', goal: 3 },
+    { role: 'revenue', name: 'Revenue', per: 'all', money: true },
+  ];
+  const byRole = role => trackers.find(t => t.role === role);
+  const sameJob = (list, s) => [s.was, s.name].filter(Boolean).map(n => list.find(t => !t.role && String(t.name).trim().toLowerCase() === n.toLowerCase())).find(Boolean);
+
+  // meta.setup says it's been done, so a tracker that gets deleted or changed later stays that way
+  function setUpTrackers() {
+    if (meta.setup) return false;
+    SETUP.forEach(s => {
+      if (byRole(s.role)) return;
+      const { was, ...fresh } = s, old = sameJob(trackers, s);
+      if (old) Object.assign(old, fresh);
+      else trackers.push({ id: `setup-${s.role}`, goal: 0, money: false, ...fresh });
+    });
+    meta.setup = 1;
+    save('pomo.trackers', trackers);
+    save('pomo.meta', meta);
+    return true;
+  }
+
+  // Before this device first joins an account: the account's trackers win, and anything logged here moves over to them
+  function matchTrackers(theirs, done) {
+    trackers = trackers.filter(t => {
+      const s = SETUP.find(x => x.role === t.role);
+      if (!s) return true;
+      const twin = theirs.find(x => x.role === s.role) || (!done && sameJob(theirs, s));
+      if (!twin) return !done || Object.values(counts).some(d => d[t.id]); // deleted there, and nothing logged here
+      if (twin.id === t.id) return true;
+      Object.values(counts).forEach(d => {
+        if (!d[t.id]) return;
+        d[twin.id] = (d[twin.id] || 0) + d[t.id];
+        delete d[t.id];
+      });
+      return false;
+    });
+  }
   const amount = (n, money) => (money ? '$' : '') + n.toLocaleString([], { maximumFractionDigits: 2 });
 
-  function trackerTotal(t) {
+  function trackerTotal(t, per = t.per) {
     const now = new Date(), today = dayKey(now);
-    const from = t.per === 'day' ? today : t.per === 'month' ? `${today.slice(0, 7)}-01` : dayKey(weekStart(now));
+    const from = per === 'all' ? '' : per === 'day' ? today : per === 'month' ? `${today.slice(0, 7)}-01` : dayKey(weekStart(now));
     return Object.keys(counts).reduce((n, k) => n + (k >= from && k <= today ? counts[k][t.id] || 0 : 0), 0);
   }
   function addCount(id, n) {
+    if (n < 0 && trackers.find(t => t.id === id)?.per === 'all') { // take it off the latest earlier days once today's runs out
+      let left = -n - (counts[dayKey()]?.[id] || 0);
+      Object.keys(counts).filter(k => k < dayKey()).sort().reverse().forEach(k => {
+        const cut = Math.min(Math.max(left, 0), counts[k][id] || 0);
+        if (!cut) return;
+        left -= cut;
+        counts[k][id] = Math.round((counts[k][id] - cut) * 100) / 100;
+        if (!counts[k][id]) delete counts[k][id];
+      });
+    }
     const day = counts[dayKey()] ||= {};
     day[id] = Math.max(0, Math.round(((day[id] || 0) + n) * 100) / 100);
     if (!day[id]) delete day[id];
@@ -2247,36 +2327,55 @@
       : keyDate(k).toLocaleDateString([], { month: 'short', day: 'numeric' });
   }
 
+  const byDue = (a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : a.o - b.o;
+
+  function deadlineCard() {
+    const days = Math.round((keyDate(DEADLINE) - keyDate(dayKey())) / 864e5), clients = byRole('clients');
+    const next = tasks.filter(t => t.biz && !t.done && t.due).sort(byDue)[0], late = next && next.due < dayKey();
+    const date = keyDate(DEADLINE).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+    return `<div class="panel tracker deadline">
+      <div><div class="val">${Math.max(days, 0)}</div><div class="goal">${days < 0 ? 'deadline was' : days === 1 ? 'day left until' : 'days left until'} ${date}</div></div>
+      ${clients ? `<div><div class="val">${amount(trackerTotal(clients, 'all'))} of ${amount(clients.goal || 3)}</div><div class="goal">paying clients</div></div>` : ''}
+      <div class="next"><div class="goal">Next due</div>${next ? `<b>${esc(next.text)}</b><div class="goal ${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${dueLabel(next.due)}</div>` : '<b>No tasks with a date</b>'}</div>
+    </div>`;
+  }
+
   function renderAscentis() {
     const monday = dayKey(weekStart(new Date())), today = dayKey();
     const finished = tasks.filter(t => t.biz && t.done && dayKey(new Date(t.done)) >= monday).length;
     const focus = Object.keys(stats).reduce((n, k) => n + (k >= monday && k <= today ? stats[k].b || 0 : 0), 0);
     $('bizLede').textContent = `This week: ${finished} ${finished === 1 ? 'task' : 'tasks'} finished, ${fmtDur(focus)} focused`;
 
-    $('trackers').innerHTML = trackers.map(t => {
+    const rank = t => (SETUP.findIndex(s => s.role === t.role) + 1) || 99;
+    $('trackers').innerHTML = deadlineCard() + ([...trackers].sort((a, b) => rank(a) - rank(b)).map(t => {
       const total = trackerTotal(t), days = [...Array(14)].map((_, i) => counts[dayKey(daysAgo(13 - i))]?.[t.id] || 0), max = Math.max(...days, 1);
       return `<div class="panel tracker" data-id="${esc(t.id)}">
         <button class="name" data-act="edit" title="Edit">${esc(t.name)}</button>
         <div class="val">${amount(total, t.money)}</div>
         <div class="goal">${t.goal ? `of ${amount(t.goal, t.money)} ` : ''}${PER[t.per]}</div>
         ${t.goal ? `<div class="bar"><i style="width:${Math.min(100, total / t.goal * 100)}%"></i></div>` : ''}
+        ${t.total ? `<small>${amount(trackerTotal(t, 'all'), t.money)} of ${amount(t.total, t.money)} all time</small>` : ''}
         <div class="spark" title="Last 14 days">${days.map(n => `<i class="${n ? 'has' : ''}" style="height:${n / max * 100}%"></i>`).join('')}</div>
         <div class="step"><button data-act="less" aria-label="Subtract">−</button><input class="field" type="number" min="0" step="any" value="${t.money ? '' : 1}" placeholder="$" aria-label="Amount"><button data-act="more" aria-label="Add">+</button></div>
       </div>`;
     }).join('') || `<div class="panel empty" style="grid-column:1/-1"><p>Track whatever matters to the business. Start with one of these, or add your own.</p>
-      <div class="picks">${STARTERS.map((t, i) => `<button class="pill" data-starter="${i}">${t.name}</button>`).join('')}</div></div>`;
+      <div class="picks">${STARTERS.map((t, i) => `<button class="pill" data-starter="${i}">${t.name}</button>`).join('')}</div></div>`);
 
     const biz = taskTab === 'biz', mine = t => !!t.biz === biz;
     document.querySelectorAll('[data-list]').forEach(b => b.classList.toggle('on', b.dataset.list === taskTab));
     $('taskInput').placeholder = biz ? 'Add an Ascentis task' : 'Add a personal task';
+    $('pasteOpen').hidden = !biz;
+    const dueClass = t => !t.due ? 'none' : `${t.due < today ? 'late' : ''} ${biz && t.due <= today ? 'mark' : ''}`;
     const open = openTasks().filter(mine), done = tasks.filter(t => t.done && mine(t)).sort((a, b) => b.done - a.done).slice(0, 6);
+    if (biz) open.sort(byDue);
+    $('taskList').classList.toggle('stack', biz);
     $('taskList').innerHTML = (open.length ? `<ul>${open.map(t => `<li data-id="${esc(t.id)}">
         <button class="tick" data-act="done" aria-label="Done"></button>
         <span class="text" title="Click to rename">${esc(t.text)}</span>
         <button class="act" data-act="focus" title="Put it on top and open Pomodoro">Focus</button>
         <button class="act" data-act="move" title="Move to ${biz ? 'Personal' : 'Ascentis'}" aria-label="Move to ${biz ? 'Personal' : 'Ascentis'}">⇄</button>
         <button class="act" data-act="remove" title="Delete" aria-label="Delete">✕</button>
-        <button class="due ${!t.due ? 'none' : t.due < today ? 'late' : ''}" data-act="due" title="Due date">${t.due ? dueLabel(t.due) : 'Date'}<input type="date" value="${esc(t.due || '')}" tabindex="-1" aria-hidden="true"></button>
+        <button class="due ${dueClass(t)}" data-act="due" title="Due date">${biz && t.due && t.due < today ? 'Overdue · ' : ''}${t.due ? dueLabel(t.due) : 'Date'}<input type="date" value="${esc(t.due || '')}" tabindex="-1" aria-hidden="true"></button>
       </li>`).join('')}</ul>` : '<p class="none-yet">Nothing left to do here.</p>')
       + (done.length ? `<h3>Done</h3><ul>${done.map(t => `<li class="was" data-id="${esc(t.id)}">
         <button class="tick on" data-act="undo" title="Not done after all" aria-label="Undo">✓</button>
@@ -2306,6 +2405,35 @@
     if (e.target.value) t.due = e.target.value; else delete t.due;
     saveTasks();
   });
+
+  // Paste list: one Ascentis task per line, as "task" or "task | YYYY-MM-DD"
+  $('pasteOpen').onclick = () => { $('pasteText').value = $('pasteNote').textContent = ''; $('pasteDlg').showModal(); };
+  $('pasteDlg').querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const id = (text, due) => JSON.stringify([text, due || '']), have = new Set(tasks.filter(t => t.biz).map(t => id(t.text, t.due)));
+    const add = [], unread = [];
+    let skipped = 0;
+    $('pasteText').value.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('```')).forEach(line => {
+      const cut = line.lastIndexOf('|'), text = (cut < 0 ? line : line.slice(0, cut)).trim(), due = cut < 0 ? '' : line.slice(cut + 1).trim();
+      if (!text || (due && !(/^\d{4}-\d\d-\d\d$/.test(due) && dayKey(keyDate(due)) === due))) return unread.push(line);
+      if (have.has(id(text, due))) return skipped++;
+      have.add(id(text, due));
+      add.push({ text, due });
+    });
+    if (add.length) {
+      creditFocus();
+      let o = Math.max(...orders());
+      add.forEach(({ text, due }) => tasks.push({ id: newId(), text, biz: true, o: ++o, at: Date.now(), ...(due && { due }) }));
+      saveTasks();
+    }
+    const n = (x, what) => `${x} ${what}${x === 1 ? '' : 's'}`;
+    $('pasteNote').textContent = [
+      add.length || skipped || unread.length ? `Added ${n(add.length, 'task')}.` : 'Paste at least one task first.',
+      skipped ? `Skipped ${n(skipped, 'duplicate')}.` : '',
+      unread.length ? `Couldn't read ${n(unread.length, 'line')}, left above. Dates look like 2027-01-31.` : '',
+    ].filter(Boolean).join(' ');
+    $('pasteText').value = unread.join('\n');
+  };
 
   let editing = null; // the tracker or habit open in a dialog, null when adding
   function editTracker(t) {
@@ -2696,9 +2824,16 @@
       walk(d.data(), [d.id]);
     });
     creditFocus();
-    const first = !linked(), empty = !Object.keys(there).length, here = flatten(), base = first || empty ? {} : sent.data, next = {};
+    const first = !linked(), empty = !Object.keys(there).length, base = first || empty ? {} : sent.data, next = {};
     if (first) { // keep a copy of how this device was before it joined
       try { localStorage.setItem('pomo.before-sync', JSON.stringify({ app: 'pomodoro', version: 2, exported: new Date().toISOString(), settings, stats, tasks, trackers, counts, habits, habitLog, trophies, meta, wall: wallIndex })); } catch {}
+      if (!empty) {
+        const theirs = Object.keys(there).filter(k => JSON.parse(k)[1] === 'trackers').map(k => JSON.parse(there[k]));
+        matchTrackers(theirs, JSON.parse(there[JSON.stringify(['core', 'meta'])] || '{}').setup);
+      }
+    }
+    const here = flatten();
+    if (first) {
       // A new device's starter habit shouldn't bring back one that was deleted
       const starter = JSON.stringify(['core', 'habits', 'business']);
       if (!empty && !there[starter] && here[starter] === tidy(STARTER_HABIT)) delete here[starter];
@@ -2712,12 +2847,13 @@
       }
     }
     unflatten(next);
+    const now = setUpTrackers() ? flatten() : next;
     saveSent(there);
     renderTodos();
     if (!document.activeElement?.closest('#taskList li, .step')) renderAscentis(); // don't wipe what's being typed
     renderHabits();
     render();
-    const unsent = Object.keys({ ...next, ...there }).filter(k => !same(k, next[k], there[k]));
+    const unsent = Object.keys({ ...now, ...there }).filter(k => !same(k, now[k], there[k]));
     if (unsent.length) syncSoon(first ? 0 : unsent.every(k => JSON.parse(k)[1] === 'stats') ? 60000 : 700);
   }
 
@@ -2747,6 +2883,7 @@
       if (!confirm(`This device has another account's data on it. Replace it with the data from ${user.email}?`)) return sync.fb.signOut(sync.auth);
       unflatten({});
       habits = [{ ...STARTER_HABIT }];
+      delete meta.setup;
       sent = null;
       localStorage.removeItem('pomo.sync');
     }
@@ -2841,6 +2978,7 @@
     if (e.code === 'Space' && e.target.tagName === 'BUTTON' && app === 'pomodoro' && !document.querySelector('dialog[open]')) e.preventDefault();
   });
 
+  if (!sent) setUpTrackers(); // a device that syncs waits to hear from the account first: see syncPull
   remaining = settings.pomodoro * 60;
   applyBackground(settings.bg);
   renderTodos();
