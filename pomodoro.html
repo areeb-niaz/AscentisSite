@@ -534,6 +534,7 @@
   .due.late.mark { background: #ffb394 !important; color: #2b130a !important; }
   .tasks .addrow { max-width: none; } .tasks .addrow .pill { flex: none; }
   dialog textarea.full { display: block; resize: vertical; line-height: 1.45; }
+  .tasks .clear { display: block; margin: 12px 0 0 auto; }
   #pasteNote { min-height: 21px; font-size: 14px; line-height: 1.5; }
   .act { flex: none; padding: 4px 6px !important; font-size: 13px !important; opacity: 0.8; border-radius: 8px; }
   .act:hover { opacity: 1; background: rgba(255,255,255,0.14) !important; }
@@ -816,6 +817,7 @@
     <form method="dialog">
       <h2>Paste list</h2>
       <textarea class="full" id="pasteText" rows="9" placeholder="Task | 2027-01-31" aria-label="Tasks, one per line"></textarea>
+      <div class="row"><label for="pasteReplace">Replace my open Ascentis tasks</label><input type="checkbox" id="pasteReplace"></div>
       <p id="pasteNote" role="status"></p>
       <div class="actions"><button type="button" data-close>close</button><button type="submit" class="primary">add tasks</button></div>
     </form>
@@ -2376,7 +2378,7 @@
         <button class="act" data-act="move" title="Move to ${biz ? 'Personal' : 'Ascentis'}" aria-label="Move to ${biz ? 'Personal' : 'Ascentis'}">⇄</button>
         <button class="act" data-act="remove" title="Delete" aria-label="Delete">✕</button>
         <button class="due ${dueClass(t)}" data-act="due" title="Due date">${biz && t.due && t.due < today ? 'Overdue · ' : ''}${t.due ? dueLabel(t.due) : 'Date'}<input type="date" value="${esc(t.due || '')}" tabindex="-1" aria-hidden="true"></button>
-      </li>`).join('')}</ul>` : '<p class="none-yet">Nothing left to do here.</p>')
+      </li>`).join('')}</ul>${open.length > 1 ? `<button class="act clear" data-clear>Clear all ${open.length} tasks</button>` : ''}` : '<p class="none-yet">Nothing left to do here.</p>')
       + (done.length ? `<h3>Done</h3><ul>${done.map(t => `<li class="was" data-id="${esc(t.id)}">
         <button class="tick on" data-act="undo" title="Not done after all" aria-label="Undo">✓</button>
         <span class="text">${esc(t.text)}</span><small>${dueLabel(dayKey(new Date(t.done)))}</small>
@@ -2386,6 +2388,13 @@
   onEnter($('taskInput'), text => addTask(text, taskTab === 'biz'));
   document.querySelectorAll('[data-list]').forEach(b => b.onclick = () => { taskTab = b.dataset.list; renderAscentis(); });
   $('taskList').addEventListener('click', e => {
+    if (e.target.closest('[data-clear]')) {
+      const biz = taskTab === 'biz', gone = openTasks().filter(t => !!t.biz === biz);
+      if (!confirm(`Delete all ${gone.length} open ${biz ? 'Ascentis' : 'personal'} tasks on every synced device? This can't be undone. Finished tasks stay.`)) return;
+      creditFocus();
+      tasks = tasks.filter(t => !gone.includes(t));
+      return saveTasks();
+    }
     const li = e.target.closest('li'), act = e.target.closest('button')?.dataset.act, t = tasks.find(x => x.id === li?.dataset.id);
     if (!t) return;
     if (act === 'due') { try { li.querySelector('input[type=date]').showPicker(); } catch {} return; }
@@ -2407,21 +2416,30 @@
   });
 
   // Paste list: one Ascentis task per line, as "task" or "task | YYYY-MM-DD"
-  $('pasteOpen').onclick = () => { $('pasteText').value = $('pasteNote').textContent = ''; $('pasteDlg').showModal(); };
+  $('pasteOpen').onclick = () => { $('pasteText').value = $('pasteNote').textContent = ''; $('pasteReplace').checked = false; $('pasteDlg').showModal(); };
   $('pasteDlg').querySelector('form').onsubmit = e => {
     e.preventDefault();
     const id = (text, due) => JSON.stringify([text, due || '']), have = new Set(tasks.filter(t => t.biz).map(t => id(t.text, t.due)));
-    const add = [], unread = [];
+    const add = [], unread = [], listed = new Set(), replace = $('pasteReplace').checked;
     let skipped = 0;
     $('pasteText').value.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('```')).forEach(line => {
       const cut = line.lastIndexOf('|'), text = (cut < 0 ? line : line.slice(0, cut)).trim(), due = cut < 0 ? '' : line.slice(cut + 1).trim();
       if (!text || (due && !(/^\d{4}-\d\d-\d\d$/.test(due) && dayKey(keyDate(due)) === due))) return unread.push(line);
+      listed.add(id(text, due));
       if (have.has(id(text, due))) return skipped++;
       have.add(id(text, due));
       add.push({ text, due });
     });
-    if (add.length) {
+    // Replacing deletes the open tasks that aren't in the new list, and only once every line can be read
+    const gone = replace && listed.size ? tasks.filter(t => t.biz && !t.done && !listed.has(id(t.text, t.due))) : [];
+    if (replace && unread.length) {
+      $('pasteNote').textContent = `Nothing changed. Fix ${unread.length === 1 ? 'this line' : 'these lines'} first: ${unread.join(', ')}`;
+      return;
+    }
+    if (gone.length && !confirm(`Delete ${gone.length} open Ascentis ${gone.length === 1 ? "task that isn't" : "tasks that aren't"} in this list? This can't be undone. Finished tasks stay.`)) return;
+    if (add.length || gone.length) {
       creditFocus();
+      tasks = tasks.filter(t => !gone.includes(t));
       let o = Math.max(...orders());
       add.forEach(({ text, due }) => tasks.push({ id: newId(), text, biz: true, o: ++o, at: Date.now(), ...(due && { due }) }));
       saveTasks();
@@ -2429,6 +2447,7 @@
     const n = (x, what) => `${x} ${what}${x === 1 ? '' : 's'}`;
     $('pasteNote').textContent = [
       add.length || skipped || unread.length ? `Added ${n(add.length, 'task')}.` : 'Paste at least one task first.',
+      gone.length ? `Removed ${n(gone.length, 'old task')}.` : '',
       skipped ? `Skipped ${n(skipped, 'duplicate')}.` : '',
       unread.length ? `Couldn't read ${n(unread.length, 'line')}, left above. Dates look like 2027-01-31.` : '',
     ].filter(Boolean).join(' ');
