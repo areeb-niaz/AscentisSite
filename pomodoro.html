@@ -377,11 +377,11 @@
 
   /* ---- Home screen: covers the pomodoro page, which keeps running underneath ---- */
   #home {
-    position: fixed; inset: 0; z-index: 40; display: flex; gap: clamp(20px, 4vw, 64px); padding: 22px;
+    position: fixed; inset: 0; z-index: 40; display: flex; gap: clamp(20px, 4vw, 64px); padding: 22px; overflow: hidden auto;
     background: #0a2a1c url('home-background.jpg') center / cover;
     text-shadow: 0 1px 14px rgba(0,20,12,0.45);
   }
-  #home::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2,20,16,0.28), rgba(2,20,16,0.1) 40%, rgba(2,16,10,0.42)); }
+  #home::before { content: ''; position: fixed; inset: 0; background: linear-gradient(180deg, rgba(2,20,16,0.28), rgba(2,20,16,0.1) 40%, rgba(2,16,10,0.42)); }
   #home > * { position: relative; }
   body.ready #home { transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s; }
   body:not([data-view="home"]) #home { opacity: 0; transform: scale(1.06); visibility: hidden; transition: none; }
@@ -438,10 +438,12 @@
   #farm { position: fixed; inset: 0; z-index: 30; background: #000; visibility: hidden; }
   body[data-view="farm"] #farm { visibility: visible; }
   #farm iframe { display: block; width: 100%; height: 100%; border: 0; }
-  .home-btn { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; opacity: 0.85; transition: opacity .5s; }
-  .home-btn:hover { opacity: 1; }
-  .home-btn svg { width: 24px; height: 24px; }
-  #farm.idle #farmHome:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  #farm #farmFull { right: 64px; }
+  .home-btn, #farmFull { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; opacity: 0.85; transition: opacity .5s; }
+  .home-btn:hover, #farmFull:hover { opacity: 1; }
+  .home-btn svg, #farmFull svg { width: 24px; height: 24px; }
+  .no-fs #farmFull, .no-fs #homeFullscreen, .no-fs #fullscreen { display: none; }
+  #farm.idle .icon:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
   /* Prayer times on the home screen */
   .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
@@ -566,12 +568,12 @@
   /* The colored card that grows out of an icon when its app opens */
   #splash { position: fixed; z-index: 45; pointer-events: none; display: none; }
 
-  @media (max-width: 700px) {
-    #home { flex-direction: column; padding: 14px; gap: 26px; }
+  @media (max-width: 539px), (max-width: 700px) and (min-height: 501px) {
+    #home { flex-direction: column; padding: 14px; gap: 18px; }
     .rail { width: 100%; flex-direction: row; padding: 10px 12px 10px 20px; border-radius: 24px; }
     #railWx span { display: inline; font-size: 18px; }
     .rail .icon, #homeFullscreen { margin: 0; } #syncBtn { margin-left: auto; }
-    .desk { padding: 0 6px 10px; }
+    .desk { padding: 0 6px 10px; gap: 16px; }
     .dock { flex-direction: column-reverse; align-items: stretch; gap: 26px; }
     .today { flex: none; margin: 0; }
     .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
@@ -580,6 +582,45 @@
     .top { flex-direction: column; gap: 22px; } .prayer { flex: none; width: 100%; }
   }
   @media (max-height: 620px) and (min-width: 701px) { .day { font-size: 52px; } .today { margin-bottom: 0; } .app { width: 96px; } }
+  /* Phones held sideways */
+  @media (max-height: 500px) and (min-width: 540px) {
+    #home { gap: 22px; padding: 12px; }
+    .rail { width: 74px; padding: 14px 0 6px; border-radius: 22px; gap: 8px; }
+    #railTime { font-size: 18px; } #railWx { font-size: 14px; line-height: 1.25; } #railWx span { font-size: 19px; }
+    .desk { padding: 4px 4px 2px 0; gap: 12px; }
+    .top { gap: 20px; }
+    .day { font-size: 40px; } .date { font-size: 15px; margin-top: 6px; }
+    .prayer { flex-basis: 310px; padding: 12px 16px 11px; border-radius: 20px; }
+    #prayerNext { font-size: 20px; } #prayerIn { font-size: 13px; }
+    #prayerDay { height: 8px; margin: 9px 0 8px; } #prayerDay i { top: 2px; } #prayerDay b { height: 16px; }
+    #prayerTimes { font-size: 11px; } #prayerTimes b { font-size: 12.5px; }
+    .dock { gap: 18px; align-items: flex-start; }
+    .apps { flex: none; flex-wrap: nowrap; gap: 14px; }
+    .app { width: clamp(72px, 11.5vw, 92px); }
+    .app b { font-size: 12px; letter-spacing: -0.02em; margin-top: 7px; } .app small { font-size: 11px; height: 15px; }
+    .today { flex: 0 1 230px; margin: 0; padding: 12px 14px; border-radius: 20px; }
+    #homeFocus { font-size: 18px; white-space: nowrap; } #homeGoal, #homeNext { font-size: 13px; }
+    #homePips, #homeNext { margin-top: 8px; }
+
+    main { display: grid; grid-template: auto 1fr auto 1fr / 1fr 1fr; gap: 10px 20px; padding: 14px 20px 10px; justify-items: center; }
+    .modes { grid-area: 1 / 1 / 2 / 3; gap: 8px; padding: 0; }
+    .mode { font-size: 14px; padding: 5px 12px; }
+    .timer { grid-area: 2 / 1; align-self: end; gap: 10px; }
+    #time { font-size: clamp(72px, 13vw, 104px); }
+    .track { width: min(300px, 40vw); }
+    .controls { grid-area: 3 / 1; gap: 8px; }
+    #toggle { width: 108px; height: 42px; font-size: 19px; }
+    .icon svg { width: 28px; height: 28px; }
+    #round { grid-area: 4 / 1; align-self: start; font-size: 13px; }
+    .todos { grid-area: 2 / 2 / 5 / 3; align-self: center; width: 100%; padding-bottom: 34px; }
+    .todo-top { padding: 8px 8px 8px 14px; } .todo-top .text { font-size: 17px; }
+    #clock { top: 14px; left: 20px; } #weather { top: 14px; right: 20px; }
+    .corner .big { font-size: 19px; } .corner .sub, #greeting { font-size: 11px; }
+    #clock, #weather { max-width: calc(50vw - 175px); }
+    #tools { bottom: 8px; right: 14px; }
+
+    .sheet { padding-top: 16px; } .sheet h1 { font-size: 32px; } .sheet .lede { font-size: 15px; margin: 6px 0 16px; }
+  }
   @media (prefers-reduced-motion: reduce) { body.ready #home, .app .face { transition: none; } }
 </style>
 </head>
@@ -654,6 +695,7 @@
   </section>
 
   <div id="farm">
+    <button class="icon" id="farmFull" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="icon home-btn" id="farmHome" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
   </div>
   <section class="sheet" id="appAscentis" aria-label="Ascentis">
@@ -2533,7 +2575,8 @@
   window.addEventListener('hashchange', openApp);
   $('goHome').onclick = goHome;
   document.querySelectorAll('.home-btn').forEach(b => b.onclick = goHome);
-  $('homeFullscreen').onclick = toggleFullscreen;
+  $('homeFullscreen').onclick = $('farmFull').onclick = toggleFullscreen;
+  if (!document.documentElement.requestFullscreen) document.body.classList.add('no-fs'); // some phones can't
 
   // ---- Sync between devices (Firebase) ----
   // Everything is still saved on this device first, so the page works signed out and offline.

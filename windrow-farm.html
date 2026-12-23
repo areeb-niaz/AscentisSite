@@ -334,7 +334,7 @@ function frame(){
   if(dim){ g.globalAlpha=CONFIG.dimAmount; g.fillStyle='#000'; g.fillRect(0,0,W,H); g.globalAlpha=1; }
   drawClock(d,lt,dim);
   if(opt.oled){ var P=CONFIG.oledSwapMinutes*60000,q=now%P,e=Math.min(q,P-q); if(e<900){ g.globalAlpha=1-e/900; g.fillStyle='#000'; g.fillRect(0,0,W,H); g.globalAlpha=1; } }
-  if(now<toastEnd)note([toast]); else if(!touched&&now-start<9000)note(['TAP FOR FULL SCREEN','HOLD FOR OLED MODE '+(opt.oled?'OFF':'ON')]);
+  if(now<toastEnd)note([toast]); else if(!touched&&now-start<9000)note((document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen?['TAP FOR FULL SCREEN']:[]).concat('HOLD FOR OLED MODE '+(opt.oled?'OFF':'ON')));
 }
 
 /* ---------- touch ---------- */
