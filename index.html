@@ -37,9 +37,11 @@
         --line: #dedede;
       }
       /* Time of day, set by the script as you scroll. Every sky keeps text readable. */
-      :root[data-sky="golden"],
-      :root[data-sky="sunset"] {
+      :root[data-sky="golden"] {
         --line: #d9c3a4;
+      }
+      :root[data-sky="sunset"] {
+        --line: #cf8d5c;
       }
       :root:is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) {
         --ink: #ffffff;
@@ -385,6 +387,87 @@
         padding: 0 2.5rem 1.6rem 0;
       }
 
+      /* Compared with a shoot */
+      .compare-intro {
+        max-width: 36rem;
+        margin-top: 1.5rem;
+        font-size: 1.25rem;
+        line-height: 1.5;
+      }
+      .compare {
+        width: 100%;
+        margin-top: 3rem;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      .compare th,
+      .compare td {
+        padding: 1.15rem 2rem 1.15rem 0;
+        border-bottom: 1px solid var(--line);
+        font-weight: 400;
+        vertical-align: baseline;
+      }
+      .compare thead th,
+      .compare .us {
+        font-weight: 500;
+      }
+      .compare tbody th {
+        width: 24%;
+        font-size: 1.35rem;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+      .compare .shoot {
+        width: 36%;
+      }
+      .compare .us {
+        padding-right: 0;
+      }
+      .compare td.us::before {
+        content: "";
+        display: inline-block;
+        width: 0.8rem;
+        height: 0.8rem;
+        margin-right: 0.7rem;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--bulb);
+      }
+      @media (max-width: 47.99rem) {
+        .compare,
+        .compare tbody,
+        .compare tr,
+        .compare tbody th,
+        .compare td {
+          display: block;
+          width: auto;
+        }
+        .compare thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        .compare tr {
+          padding: 1.25rem 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .compare tbody th,
+        .compare td,
+        .compare .shoot {
+          width: auto;
+          padding: 0;
+          border: 0;
+        }
+        .compare td {
+          margin-top: 0.4rem;
+        }
+        .compare td.shoot::before {
+          content: "A shoot: ";
+        }
+      }
+
       /* Steps */
       .steps {
         display: grid;
@@ -598,6 +681,58 @@
       <section data-sky="sunset">
         <div class="wrap">
           <h2>There's no shoot to organize.</h2>
+          <p class="compare-intro">
+            Filming a promo usually means blocking off your space and staging an event just for the camera. You can skip
+            all of that.
+          </p>
+          <table class="compare" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <td role="cell"></td>
+                <th role="columnheader" scope="col" class="shoot">With a video shoot</th>
+                <th role="columnheader" scope="col" class="us">With Ascentis Labs</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row">
+                <th role="rowheader" scope="row">Your space</th>
+                <td role="cell" class="shoot">Blocked off while they film</td>
+                <td role="cell" class="us">Stays open for bookings</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Decor and staging</th>
+                <td role="cell" class="shoot">Rented, set up and taken down</td>
+                <td role="cell" class="us">Nothing to move or clean up</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Season</th>
+                <td role="cell" class="shoot">Wait for the right weather</td>
+                <td role="cell" class="us">Make your summer ad in January</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">New ideas</th>
+                <td role="cell" class="shoot">Another setup or another shoot</td>
+                <td role="cell" class="us">Any theme, season or type of event</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Your time</th>
+                <td role="cell" class="shoot">Crew, guests and schedules to line up</td>
+                <td role="cell" class="us">A quick chat, then you pick an idea</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Cost</th>
+                <td role="cell" class="shoot">Crew, gear, decor and editing</td>
+                <td role="cell" class="us">Usually less than half of a filmed promo video</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="sunset">
+        <div class="wrap">
+          <h2>How it works</h2>
           <ol class="steps">
             <li>
               <h3>Tell us what you want to book more of</h3>
