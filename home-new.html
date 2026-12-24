@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Draft: remove this line when it replaces index.html -->
+    <meta name="robots" content="noindex" />
+    <title>Ascentis Labs | Creative videos for event venues</title>
+    <meta
+      name="description"
+      content="Ascentis Labs is a creative studio for event venues. We make ads, reels and website videos that make people want to book."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="assets/reels/one-space.webp" />
+
+    <style>
+      :root {
+        --white: #ffffff;
+        --black: #000000;
+        --grey: #5c5c5c;
+        --bulb: #ffbf4d;
+        --gutter: clamp(1.25rem, 4vw, 4rem);
+        --section: clamp(4rem, 8vw, 7rem);
+        --ink: #000000;
+        --on-ink: #ffffff;
+        --line: #dedede;
+      }
+      /* Time of day, set by the script as you scroll. Every sky keeps text readable. */
+      :root[data-sky="golden"],
+      :root[data-sky="sunset"] {
+        --line: #d9c3a4;
+      }
+      :root:is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) {
+        --ink: #ffffff;
+        --on-ink: #000000;
+        --line: #5d5a80;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--white);
+        color: var(--ink);
+        transition: color 0.4s;
+        font: 400 1.125rem/1.55 "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      dl,
+      dd,
+      figure {
+        margin: 0;
+        padding: 0;
+      }
+      h1,
+      h2 {
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2.75rem, 6.1vw, 6rem);
+        line-height: 1;
+      }
+      h2 {
+        font-size: clamp(2.1rem, 4.2vw, 3.9rem);
+        line-height: 1.05;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 4px;
+      }
+      .wrap {
+        max-width: 90rem;
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+      .muted {
+        color: var(--grey);
+      }
+
+      .button {
+        display: inline-block;
+        padding: 1rem 1.6rem;
+        border-radius: 0.5rem;
+        background: var(--ink);
+        color: var(--on-ink);
+        font-weight: 500;
+        line-height: 1.2;
+        text-decoration: none;
+      }
+      .button:hover {
+        background: var(--bulb);
+        color: var(--black);
+      }
+
+      /* Sky, sun and string lights */
+      .sky,
+      .sun {
+        position: fixed;
+        pointer-events: none;
+      }
+      .sky {
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.9s;
+        will-change: opacity;
+      }
+      .sky.golden {
+        background: linear-gradient(#ffffff, #ffe3bd);
+      }
+      .sky.sunset {
+        background: linear-gradient(#ffd9ab, #f99c63);
+      }
+      .sky.dusk {
+        background: linear-gradient(#171a40, #472545);
+      }
+      .sky.night {
+        background: linear-gradient(#0a0d24, #2b1d42);
+      }
+      /* later skies cover earlier ones, so each fade is a single layer */
+      :root:is([data-sky="golden"], [data-sky="sunset"], [data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .sky.golden,
+      :root:is([data-sky="sunset"], [data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .sky.sunset,
+      :root:is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .sky.dusk,
+      :root:is([data-sky="night"], [data-sky="last-light"]) .sky.night {
+        opacity: 1;
+      }
+      /* A low sun turns red, which keeps white text legible over it. Once no
+         text sits on it, it goes back to full colour. */
+      .sun .low {
+        opacity: 0;
+        transition: opacity 0.9s;
+      }
+      :root:is([data-sky="dusk"], [data-sky="night"]) .sun .low {
+        opacity: 1;
+      }
+      .sun {
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        visibility: hidden;
+      }
+      .page {
+        position: relative;
+      }
+      .lights {
+        height: 6.5rem;
+        margin-top: clamp(3rem, 6vw, 5.5rem);
+        overflow: visible;
+      }
+      .lights svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .lights .wire {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.5;
+      }
+      .lights .cap {
+        fill: var(--ink);
+      }
+      .lights .glass {
+        fill: transparent;
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        transition: fill 0.25s, stroke 0.25s;
+      }
+      .lights .glow {
+        fill: url(#bulb-glow);
+        opacity: 0;
+        transition: opacity 0.45s;
+      }
+      .lights .on .glass {
+        fill: var(--bulb);
+        stroke: var(--bulb);
+      }
+      .lights .on .glow {
+        opacity: 0.75;
+      }
+      [data-sky="sunset"] .lights .on .glass {
+        fill: #fff1c4;
+        stroke: #fff1c4;
+      }
+      :is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .lights .on .glass {
+        fill: #ffe2a3;
+      }
+      :is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .lights .on .glow {
+        opacity: 1;
+      }
+
+      /* Holiday snow. The script adds .snowing between Dec 1 and Jan 7. */
+      .snow {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .snowing body {
+        /* a little winter sky, so white snow shows up */
+        background: linear-gradient(#b9cee2, #e9f1f8 100vh, #ffffff 160vh) no-repeat var(--white);
+      }
+      .snowing .reel {
+        position: relative;
+      }
+      /* snow falls in front of the video but behind anything you read */
+      .snowing :is(.top, .hero-text, figcaption, .lights, section, footer) {
+        position: relative;
+        z-index: 2;
+      }
+      .pile {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: -5px;
+        overflow: visible;
+        pointer-events: none;
+        /* grows up from the top edge of the video */
+        transform-origin: 0 0;
+        animation: pile-up 50s ease-out both;
+      }
+      @keyframes pile-up {
+        from {
+          transform: scaleY(0.45);
+        }
+      }
+
+      /* Header */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 5.5rem;
+      }
+      .top img {
+        display: block;
+        width: 9.5rem;
+        height: auto;
+      }
+      .top nav a {
+        font-weight: 500;
+        text-underline-offset: 0.3em;
+      }
+
+      /* Hero */
+      .hero {
+        display: grid;
+        gap: 3.5rem;
+        padding-top: 1.5rem;
+      }
+      .hero-text p {
+        max-width: 29rem;
+        margin: 1.75rem 0 2.25rem;
+        font-size: 1.25rem;
+        line-height: 1.5;
+      }
+      .reel-frame {
+        position: relative;
+        aspect-ratio: 9 / 16;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        background: #17120d url("assets/reels/one-space.webp") center / cover;
+      }
+      .reel-frame video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .reel-toggle {
+        position: absolute;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        min-width: 5rem;
+        min-height: 2.75rem;
+        border: 0;
+        border-radius: 0.375rem;
+        background: rgba(0, 0, 0, 0.65);
+        color: var(--white);
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .reel figcaption {
+        margin-top: 0.9rem;
+        font-size: 1rem;
+        line-height: 1.4;
+      }
+      @media (min-width: 56rem) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: clamp(2.5rem, 6vw, 7rem);
+          align-items: center;
+          padding-top: 0;
+        }
+        .reel-frame {
+          height: min(calc(100vh - 10.5rem), 52rem);
+          min-height: 32rem;
+        }
+      }
+
+      section {
+        padding-top: var(--section);
+      }
+
+      /* What to promote */
+      .split {
+        display: grid;
+        gap: 3rem;
+      }
+      @media (min-width: 56rem) {
+        .split {
+          grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+          gap: 5rem;
+        }
+      }
+      .goals details {
+        border-bottom: 1px solid var(--line);
+      }
+      .goals details:first-child {
+        border-top: 1px solid var(--line);
+      }
+      .goals summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.35rem 0;
+        font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        cursor: pointer;
+        list-style: none;
+      }
+      .goals summary::-webkit-details-marker {
+        display: none;
+      }
+      /* a small bulb that lights when the row is open */
+      .goals summary::after {
+        content: "";
+        flex: none;
+        width: 1.1rem;
+        height: 1.1rem;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        transition: background 0.2s;
+      }
+      .goals summary:hover::after,
+      .goals details[open] summary::after {
+        background: var(--bulb);
+      }
+      .goals details p {
+        max-width: 32rem;
+        padding: 0 2.5rem 1.6rem 0;
+      }
+
+      /* Steps */
+      .steps {
+        display: grid;
+        gap: 2.5rem;
+        margin-top: 3.5rem;
+        list-style: none;
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+      }
+      .steps li::before {
+        content: counter(step);
+        display: block;
+        margin-bottom: 0.75rem;
+        font-size: 1.5rem;
+        font-weight: 500;
+      }
+      .steps h3,
+      .answers dt {
+        margin-bottom: 0.4rem;
+        font-size: 1.35rem;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        line-height: 1.3;
+      }
+      .steps p {
+        max-width: 24rem;
+      }
+      @media (min-width: 56rem) {
+        .steps {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 4rem;
+        }
+      }
+
+      /* Answers */
+      .answers {
+        display: grid;
+        gap: 2.5rem;
+      }
+      .answers dd {
+        max-width: 36rem;
+      }
+
+      /* Contact: the sun goes down behind the logo's mountains */
+      .contact {
+        overflow: hidden;
+        padding-top: calc(var(--section) * 1.6);
+        text-align: center;
+      }
+      .contact .lights {
+        margin-top: clamp(2.5rem, 4vw, 3.5rem);
+      }
+      .contact h2 {
+        max-width: 17em;
+        margin: 0 auto;
+      }
+      .contact p {
+        max-width: 30rem;
+        margin: 1.5rem auto 2.25rem;
+      }
+      .contact-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem 2rem;
+      }
+      .contact-links a:not(.button) {
+        font-weight: 500;
+        text-underline-offset: 0.3em;
+      }
+      .horizon {
+        display: block;
+        width: 100%;
+        height: max(14rem, min(30vw, 44vh));
+        margin-top: -3.5rem;
+      }
+      footer {
+        position: relative;
+        margin-top: -3px;
+        padding: 2.5rem 0 3rem;
+        background: var(--black);
+        color: var(--white);
+        font-size: 1rem;
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 2rem;
+      }
+      footer .wrap > :first-child {
+        margin-right: auto;
+      }
+      footer a {
+        text-underline-offset: 0.25em;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pile {
+          animation: none;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sky golden" aria-hidden="true"></div>
+    <div class="sky sunset" aria-hidden="true"></div>
+    <div class="sky dusk" aria-hidden="true"></div>
+    <div class="sky night" aria-hidden="true"></div>
+    <svg class="sun" id="sun" viewBox="0 0 100 100" aria-hidden="true">
+      <clipPath id="sun-disc"><circle cx="50" cy="50" r="50" /></clipPath>
+      <g clip-path="url(#sun-disc)">
+          <rect y="0" width="100" height="29" fill="#f9a24f" />
+          <rect y="28" width="100" height="19" fill="#f68648" />
+          <rect y="46" width="100" height="17" fill="#f4683f" />
+          <rect y="62" width="100" height="38" fill="#eb4f38" />
+        <g class="low">
+          <rect y="0" width="100" height="29" fill="#c24a1c" />
+          <rect y="28" width="100" height="19" fill="#b83d20" />
+          <rect y="46" width="100" height="17" fill="#a93123" />
+          <rect y="62" width="100" height="38" fill="#972924" />
+        </g>
+      </g>
+    </svg>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <radialGradient id="bulb-glow">
+        <stop offset="0" stop-color="#ffb52e" stop-opacity="0.75" />
+        <stop offset="0.35" stop-color="#ffb52e" stop-opacity="0.28" />
+        <stop offset="1" stop-color="#ffb52e" stop-opacity="0" />
+      </radialGradient>
+    </svg>
+
+    <div class="page">
+    <header class="wrap top">
+      <a href="#top" aria-label="Ascentis Labs home"
+        ><img src="icons/ascentis-labs-logo.png" alt="Ascentis Labs" width="640" height="141"
+      /></a>
+      <nav><a href="#contact">Get in touch</a></nav>
+    </header>
+
+    <main id="top">
+      <div class="wrap hero">
+        <div class="hero-text">
+          <h1>Videos that make people want to book your venue.</h1>
+          <p>
+            We're a creative studio for event venues. We make ads, reels and website videos for whatever you want to
+            promote next.
+          </p>
+          <a class="button" href="#contact">Get in touch</a>
+        </div>
+
+        <figure class="reel">
+          <div class="reel-frame">
+            <video
+              id="reel"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster="assets/reels/one-space.webp"
+              data-src="assets/reels/one-space.mp4"
+              aria-label="An empty event space sets itself up for a private dinner, a corporate gala and a birthday."
+            ></video>
+            <button class="reel-toggle" id="reel-toggle" type="button">Play</button>
+          </div>
+          <figcaption>
+            One Space, Every Event
+            <span class="muted"><br />Concept for Freedom Venue, Scarborough</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="golden">
+        <div class="wrap split">
+          <h2>You have more than one thing to promote.</h2>
+          <div class="goals">
+            <details name="goal" open>
+              <summary>Weddings</summary>
+              <p>Help couples picture their day in your space before they've booked a tour.</p>
+            </details>
+            <details name="goal">
+              <summary>Corporate events</summary>
+              <p>Show planners it works for their event in the few seconds they'll give you.</p>
+            </details>
+            <details name="goal">
+              <summary>Slow months</summary>
+              <p>Give people a reason to book January, not only June.</p>
+            </details>
+            <details name="goal">
+              <summary>A new or renovated space</summary>
+              <p>Launch it with something people stop to watch.</p>
+            </details>
+            <details name="goal">
+              <summary>Your name</summary>
+              <p>Post a new idea regularly, so yours is the venue people think of first.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="sunset">
+        <div class="wrap">
+          <h2>There's no shoot to organize.</h2>
+          <ol class="steps">
+            <li>
+              <h3>Tell us what you want to book more of</h3>
+              <p>A short call or a couple of emails is enough to start.</p>
+            </li>
+            <li>
+              <h3>Pick an idea</h3>
+              <p>We bring a few directions made for your venue. You choose the one you like.</p>
+            </li>
+            <li>
+              <h3>Put it to work</h3>
+              <p>You get finished videos, sized for Instagram, ads or your website.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="dusk">
+        <div class="wrap split">
+          <h2>Before you ask</h2>
+          <dl class="answers">
+            <div>
+              <dt>Are the videos made with AI?</dt>
+              <dd>
+                Yes. We come up with the idea and direct every video. AI lets us make it without a crew in your building.
+                If your space is in it, we work from real photos so it matches what guests will see.
+              </dd>
+            </div>
+            <div>
+              <dt>Does it have to be about the room?</dt>
+              <dd>No. It can be about a type of event, a season, an offer or your name.</dd>
+            </div>
+            <div>
+              <dt>We already have a photographer.</dt>
+              <dd>Keep them. We fill the gaps between shoots, and make the things a camera can't.</dd>
+            </div>
+            <div>
+              <dt>Who owns the videos?</dt>
+              <dd>You do. Post them, run them as ads or put them on your website.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" data-sky="night">
+        <div class="wrap">
+          <h2>Tell us what you want to book more of.</h2>
+          <p>
+            Email <a href="mailto:team@ascentislabs.com">team@ascentislabs.com</a> and Areeb, who runs the studio, will
+            write back.
+          </p>
+          <div class="contact-links">
+            <a class="button" href="mailto:team@ascentislabs.com?subject=Videos%20for%20our%20venue">Email us</a>
+            <a href="https://cal.com/ascentis-labs/15min">Book a 15 minute call</a>
+          </div>
+        </div>
+        <div class="lights" aria-hidden="true"></div>
+        <svg class="horizon" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path
+            d="M-600 480V455L-330 420L-120 452L60 405L190 440L330 372L430 418L560 330L640 388L730 318L830 392L920 340L1040 420L1150 378L1290 442L1440 402L1620 450L1800 420L2040 455V480Z"
+          />
+        </svg>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>© 2026 Ascentis Labs</span>
+        <a href="https://www.linkedin.com/company/ascentislabs/">LinkedIn</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </footer>
+    </div>
+
+    <script>
+      // Day to night. The sun leaves the logo, sinks and grows as you scroll, and
+      // ends up behind the mountains. Bulbs switch on one by one along the way.
+      (function () {
+        var root = document.documentElement;
+        var sun = document.getElementById("sun");
+        var logo = document.querySelector(".top img");
+        var scene = document.querySelector(".horizon");
+        var links = document.querySelector(".contact-links");
+        var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var skies = [].slice.call(document.querySelectorAll("section[data-sky]"));
+        var strings = [].slice.call(document.querySelectorAll(".lights"));
+        var from, to, max, queued;
+
+        function hang(box) {
+          var w = box.clientWidth;
+          var swags = Math.max(2, Math.round(w / 460));
+          var span = w / swags;
+          var sag = Math.min(58, span * 0.2);
+          var per = Math.max(4, Math.round(span / 66));
+          var wire = "M0 6";
+          var bulbs = "";
+          for (var i = 0; i < swags; i++) {
+            wire += "Q" + (i + 0.5) * span + " " + (6 + sag * 2) + " " + (i + 1) * span + " 6";
+            for (var b = 0; b < per; b++) {
+              var t = (b + 0.5) / per;
+              var x = (i + t) * span;
+              var y = 6 + 4 * sag * t * (1 - t);
+              bulbs +=
+                '<g class="bulb" transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')">' +
+                '<circle class="glow" cy="15" r="38"/><rect class="cap" x="-3" width="6" height="8" rx="1"/>' +
+                '<path class="glass" d="M-3 8C-3 11-6.5 12-6.5 16.5a6.5 6.5 0 0 0 13 0C6.5 12 3 11 3 8Z"/></g>';
+            }
+          }
+          box.innerHTML = '<svg><path class="wire" d="' + wire + '"/>' + bulbs + "</svg>";
+          box.bulbs = [].slice.call(box.querySelectorAll(".bulb"));
+        }
+
+        function measure() {
+          strings.forEach(function (box) {
+            if (box.width !== box.clientWidth) hang(box);
+            box.width = box.clientWidth;
+          });
+          var vh = innerHeight;
+          max = Math.max(1, root.scrollHeight - vh);
+          var l = logo.getBoundingClientRect();
+          var s = scene.getBoundingClientRect();
+          var size = s.height * 1.39;
+          // The sun's place inside the logo image, then its place behind the mountains
+          from = { x: l.left + l.width * 0.1203, y: l.top + scrollY + l.height * 0.5, d: l.width * 0.229 };
+          to = { x: root.clientWidth / 2, y: s.bottom + scrollY - max - s.height * 0.185, d: size };
+          sun.style.width = sun.style.height = size + "px";
+          draw();
+        }
+
+        function draw() {
+          queued = false;
+          var vh = innerHeight;
+          var p = still ? 1 : Math.min(1, Math.max(0, scrollY / max));
+          var d = from.d + (to.d - from.d) * Math.pow(p, 1.6);
+          var x = from.x + (to.x - from.x) * Math.pow(p, 2.6); // hugs the left, away from the text
+          var y = from.y + (to.y - from.y) * Math.sin((p * Math.PI) / 2);
+          sun.style.transform = "translate(" + (x - d / 2) + "px," + (y - d / 2) + "px) scale(" + d / to.d + ")";
+          sun.style.visibility = !still || scrollY / max > 0.9 ? "visible" : "hidden";
+
+          var sky = "day";
+          skies.forEach(function (section) {
+            if (section.getBoundingClientRect().top < vh * 0.62) sky = section.dataset.sky;
+          });
+          if (sky === "night" && links.getBoundingClientRect().bottom < y - d / 2) sky = "last-light";
+          if (root.dataset.sky !== sky) root.dataset.sky = sky;
+
+          strings.forEach(function (box) {
+            var top = box.getBoundingClientRect().top;
+            var lit = still || p > 0.98 ? 1 : (vh * 0.92 - top) / (vh * 0.5);
+            var count = Math.round(Math.min(1, Math.max(0, lit)) * box.bulbs.length);
+            if (count === box.count) return;
+            box.count = count;
+            box.bulbs.forEach(function (bulb, i) {
+              bulb.classList.toggle("on", i < count);
+            });
+          });
+        }
+
+        function queue() {
+          if (!queued) queued = requestAnimationFrame(draw);
+        }
+        addEventListener("scroll", queue, { passive: true });
+        addEventListener("resize", measure);
+        addEventListener("load", measure);
+        new ResizeObserver(measure).observe(document.querySelector("main"));
+        measure();
+      })();
+
+      // Holiday snow: slow flakes, a gust of wind now and then, and a snowbank on
+      // top of the video. Switches itself off outside Dec 1 to Jan 7.
+      (function () {
+        var now = new Date();
+        var holidays = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 7);
+        if (!holidays) return;
+        var root = document.documentElement;
+        root.classList.add("snowing");
+
+        // The snowbank
+        var reel = document.querySelector(".reel");
+        var frame = document.querySelector(".reel-frame");
+        var NS = "http://www.w3.org/2000/svg";
+        var pile = document.createElementNS(NS, "svg");
+        pile.setAttribute("class", "pile");
+        pile.setAttribute("aria-hidden", "true");
+        reel.insertBefore(pile, frame);
+        function bank() {
+          var w = frame.clientWidth + 10;
+          var tall = 34;
+          var top = [];
+          var lip = [];
+          for (var x = 0; x <= w; x += 4) {
+            var t = x / w;
+            var ends = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.32);
+            var drift = 0.68 + 0.22 * Math.sin(x / 58 + 0.6) + 0.1 * Math.sin(x / 27 + 4);
+            top.push(x.toFixed(1) + " " + (-tall * ends * drift).toFixed(1));
+            var hang = 8 + 4 * Math.sin(x / 24 + 2) + 2.5 * Math.sin(x / 10);
+            lip.unshift(x.toFixed(1) + " " + (hang * Math.min(1, ends * 1.2)).toFixed(1));
+          }
+          pile.setAttribute("width", w);
+          pile.setAttribute("height", 1);
+          pile.innerHTML =
+            '<linearGradient id="bank" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + -tall + '" y2="14">' +
+            '<stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f6f9fc"/><stop offset="1" stop-color="#cddae8"/></linearGradient>' +
+            '<path fill="url(#bank)" d="M' + top.join("L") + "L" + lip.join("L") + 'Z"/>';
+        }
+        bank();
+        new ResizeObserver(bank).observe(frame);
+
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        // The falling snow
+        var canvas = document.createElement("canvas");
+        canvas.className = "snow";
+        canvas.setAttribute("aria-hidden", "true");
+        document.body.appendChild(canvas);
+        var ctx = canvas.getContext("2d");
+        var w, h, flakes = [], puffs = [];
+        var wind = 0, push = 0, gustEnds = 0, nextGust = 5, clock = 0, last = 0, lastScroll = scrollY;
+
+        // One soft white flake, with a faint cool edge so it shows on pale skies
+        var flake = document.createElement("canvas");
+        flake.width = flake.height = 32;
+        var fx = flake.getContext("2d");
+        var soft = fx.createRadialGradient(16, 16, 0, 16, 16, 16);
+        soft.addColorStop(0, "#fff");
+        soft.addColorStop(0.55, "#fff");
+        soft.addColorStop(0.72, "rgba(214,228,242,.75)");
+        soft.addColorStop(1, "rgba(150,178,208,0)");
+        fx.fillStyle = soft;
+        fx.fillRect(0, 0, 32, 32);
+
+        function rand(a, b) {
+          return a + Math.random() * (b - a);
+        }
+        // keeps a flake on screen, coming back in from the opposite edge
+        function wrap(v, span) {
+          var full = span + 16;
+          return ((((v + 8) % full) + full) % full) - 8;
+        }
+        function size() {
+          var ratio = Math.min(2, devicePixelRatio || 1);
+          w = innerWidth;
+          h = innerHeight;
+          canvas.width = w * ratio;
+          canvas.height = h * ratio;
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+          var count = Math.round(Math.min(130, Math.max(45, (w * h) / 9500)));
+          while (flakes.length < count) {
+            var near = Math.pow(Math.random(), 1.8); // most flakes are far away
+            flakes.push({
+              x: rand(0, w), y: rand(0, h), near: near, r: 1.8 + near * 3.4,
+              fall: 16 + near * 26, sway: rand(0, 6.3), pace: rand(0.3, 0.8)
+            });
+          }
+          flakes.length = count;
+        }
+        function gust() {
+          push = (Math.random() < 0.75 ? 1 : -1) * rand(80, 145);
+          gustEnds = clock + rand(1.6, 2.8);
+          nextGust = gustEnds + rand(8, 16);
+          // some loose snow lifts off the bank
+          var box = frame.getBoundingClientRect();
+          if (box.top < 0 || box.top > h) return;
+          for (var i = 0; i < 16; i++) {
+            puffs.push({ x: rand(box.left, box.right), y: box.top - rand(8, 20), r: rand(1.4, 2.8), up: rand(8, 34), life: 1 + rand(0, 0.8) });
+          }
+        }
+        function frameTick(time) {
+          var dt = Math.min(0.05, (time - last) / 1000 || 0);
+          last = time;
+          clock += dt;
+          if (clock > nextGust) gust();
+          if (clock > gustEnds) push = 0;
+          wind += ((push || 5) - wind) * Math.min(1, dt * (push ? 1.6 : 0.8));
+          var moved = scrollY - lastScroll;
+          lastScroll = scrollY;
+          ctx.clearRect(0, 0, w, h);
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.sway += f.pace * dt;
+            f.x += (wind * (0.45 + f.near * 0.75) + Math.sin(f.sway) * 9) * dt;
+            f.y += (f.fall + Math.abs(wind) * 0.08) * dt - moved * (0.12 + f.near * 0.3);
+            f.y = wrap(f.y, h);
+            f.x = wrap(f.x, w);
+            ctx.globalAlpha = 0.65 + f.near * 0.35;
+            ctx.drawImage(flake, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+          }
+          for (var j = puffs.length - 1; j >= 0; j--) {
+            var u = puffs[j];
+            u.life -= dt * 0.7;
+            if (u.life <= 0) { puffs.splice(j, 1); continue; }
+            u.x += wind * 1.1 * dt;
+            u.y += (14 - u.up * u.life) * dt - moved;
+            ctx.globalAlpha = Math.min(0.9, u.life);
+            ctx.drawImage(flake, u.x - u.r, u.y - u.r, u.r * 2, u.r * 2);
+          }
+          requestAnimationFrame(frameTick);
+        }
+        size();
+        addEventListener("resize", size);
+        requestAnimationFrame(frameTick);
+      })();
+
+      // The still image shows first. The video file is only requested once the
+      // page has loaded and the reel is on screen, and pauses when it scrolls away.
+      (function () {
+        var video = document.getElementById("reel");
+        var toggle = document.getElementById("reel-toggle");
+        var saveData = navigator.connection && navigator.connection.saveData;
+        var stopped = saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function play() {
+          if (!video.src) video.src = video.dataset.src;
+          var p = video.play();
+          if (p) p.catch(function () {});
+        }
+        video.addEventListener("play", function () {
+          toggle.textContent = "Pause";
+        });
+        video.addEventListener("pause", function () {
+          toggle.textContent = "Play";
+        });
+        toggle.addEventListener("click", function () {
+          stopped = !video.paused;
+          if (stopped) video.pause();
+          else play();
+        });
+        function watch() {
+          new IntersectionObserver(
+            function (entries) {
+              if (!entries[0].isIntersecting) video.pause();
+              else if (!stopped) play();
+            },
+            { threshold: 0.2 }
+          ).observe(video);
+        }
+        if (document.readyState === "complete") watch();
+        else addEventListener("load", watch);
+      })();
+    </script>
+  </body>
+</html>
