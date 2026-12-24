@@ -335,7 +335,7 @@
         padding-top: var(--section);
       }
 
-      /* What to promote */
+      /* What we make */
       .split {
         display: grid;
         gap: 3rem;
@@ -346,45 +346,22 @@
           gap: 5rem;
         }
       }
-      .goals details {
+      .makes div {
+        padding: 1.5rem 0;
         border-bottom: 1px solid var(--line);
       }
-      .goals details:first-child {
-        border-top: 1px solid var(--line);
+      .makes div:first-child {
+        padding-top: 0;
       }
-      .goals summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1.35rem 0;
-        font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+      .makes dt {
+        font-size: clamp(1.6rem, 2.6vw, 2.25rem);
         font-weight: 500;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.03em;
         line-height: 1.2;
-        cursor: pointer;
-        list-style: none;
       }
-      .goals summary::-webkit-details-marker {
-        display: none;
-      }
-      /* a small bulb that lights when the row is open */
-      .goals summary::after {
-        content: "";
-        flex: none;
-        width: 1.1rem;
-        height: 1.1rem;
-        border: 2px solid var(--ink);
-        border-radius: 50%;
-        transition: background 0.2s;
-      }
-      .goals summary:hover::after,
-      .goals details[open] summary::after {
-        background: var(--bulb);
-      }
-      .goals details p {
-        max-width: 32rem;
-        padding: 0 2.5rem 1.6rem 0;
+      .makes dd {
+        max-width: 34rem;
+        margin-top: 0.4rem;
       }
 
       /* Compared with a shoot */
@@ -650,35 +627,6 @@
 
       <div class="lights" aria-hidden="true"></div>
       <section data-sky="golden">
-        <div class="wrap split">
-          <h2>You have more than one thing to promote.</h2>
-          <div class="goals">
-            <details name="goal" open>
-              <summary>Weddings</summary>
-              <p>Help couples picture their day in your space before they've booked a tour.</p>
-            </details>
-            <details name="goal">
-              <summary>Corporate events</summary>
-              <p>Show planners it works for their event in the few seconds they'll give you.</p>
-            </details>
-            <details name="goal">
-              <summary>Slow months</summary>
-              <p>Give people a reason to book January, not only June.</p>
-            </details>
-            <details name="goal">
-              <summary>A new or renovated space</summary>
-              <p>Launch it with something people stop to watch.</p>
-            </details>
-            <details name="goal">
-              <summary>Your name</summary>
-              <p>Post a new idea regularly, so yours is the venue people think of first.</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <div class="lights" aria-hidden="true"></div>
-      <section data-sky="sunset">
         <div class="wrap">
           <h2>There's no shoot to organize.</h2>
           <p class="compare-intro">
@@ -726,6 +674,35 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="sunset">
+        <div class="wrap split">
+          <h2>What we make</h2>
+          <dl class="makes">
+            <div>
+              <dt>Ads</dt>
+              <dd>Put your open dates in front of couples and planners, and give them a reason to ask about yours.</dd>
+            </div>
+            <div>
+              <dt>Reels</dt>
+              <dd>Stay on people's minds between events, so yours is the venue they think of first.</dd>
+            </div>
+            <div>
+              <dt>Website videos</dt>
+              <dd>Help visitors picture their own event in your space before they book a tour.</dd>
+            </div>
+            <div>
+              <dt>Seasonal campaigns</dt>
+              <dd>Promote patio season, holiday parties or slow months early, while people are still choosing.</dd>
+            </div>
+            <div>
+              <dt>Announcements</dt>
+              <dd>Give a new or renovated space a launch that people stop to watch.</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
