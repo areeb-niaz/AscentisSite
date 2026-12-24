@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-BRKLHMTWEY"></script>
     <script>
@@ -11,955 +12,933 @@
 
       gtag('config', 'G-BRKLHMTWEY');
     </script>
-    <title>Ascentis Labs — AI Concierge for Event Venues</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ascentis Labs | Creative videos for event venues</title>
     <meta
       name="description"
-      content="Ascentis Labs builds AI concierge systems for event venues — answering inquiries in seconds, day or night, and turning them into booked tours."
+      content="Ascentis Labs is a creative studio for event venues. We make ads, reels and website videos that make people want to book."
     />
+    <link rel="canonical" href="https://ascentislabs.com/" />
     <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Outfit:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
-
-    <link rel="stylesheet" href="css/style.css" />
-    <link href="https://cdn.jsdelivr.net/npm/@n8n/chat@1.29.1/dist/style.css" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="assets/reels/one-space.webp" />
 
     <style>
       :root {
-        /* n8n chat widget — brand + shades */
-        --chat--color--primary: #eb7813;
-        --chat--color--primary--shade-50: #d36b11;
-        --chat--color--primary--shade-100: #bb5f0f;
-        --chat--color--secondary: #eb7813;
-        --chat--color-secondary-shade-50: #d36b11;
-        --chat--font-family: "Outfit", "Inter", sans-serif;
-        --chat--border-radius: 0.75rem;
-        --chat--transition-duration: 0.2s;
-
-        /* Window */
-        --chat--window--width: 400px;
-        --chat--window--height: 600px;
-        --chat--window--border: 1px solid #e8dfd2;
-        --chat--window--border-radius: 1rem;
-
-        /* Surfaces (warm light) */
-        --chat--body--background: #fdfbf7;
-        --chat--header--background: #ffffff;
-        --chat--header--color: #1f1813;
-        --chat--header--border-bottom: 1px solid #e8dfd2;
-        --chat--footer--background: #ffffff;
-        --chat--footer--color: #66584c;
-        --chat--footer--border-top: 1px solid #e8dfd2;
-
-        /* Messages */
-        --chat--message--font-size: 0.9375rem;
-        --chat--message--border-radius: 1rem;
-        --chat--message--bot--background: #f5efe6;
-        --chat--message--bot--color: #1f1813;
-        --chat--message--bot--border: 1px solid #e8dfd2;
-        --chat--message--user--background: #eb7813;
-        --chat--message--user--color: #ffffff;
-        --chat--message--user--border: none;
-        --chat--color-typing: #66584c;
-
-        /* Input */
-        --chat--input--container--background: #ffffff;
-        --chat--input--container--border: 1px solid #e8dfd2;
-        --chat--input--background: #ffffff;
-        --chat--input--text-color: #1f1813;
-        --chat--input--border: 1px solid #e8dfd2;
-        --chat--input--border-active: 1px solid #eb7813;
-        --chat--input--send--button--background: transparent;
-        --chat--input--send--button--color: #eb7813;
-        --chat--input--send--button--color-hover: #b0570d;
-
-        /* Toggle bubble */
-        --chat--toggle--background: #eb7813;
-        --chat--toggle--hover--background: #d36b11;
-        --chat--toggle--active--background: #bb5f0f;
-        --chat--toggle--color: #ffffff;
-        --chat--toggle--size: 56px;
-
-        /* Page tokens */
-        --paper: #fdfbf7; /* warm white ground */
-        --paper-2: #f5efe6; /* cream band / guest bubble */
-        --card: #ffffff; /* raised surfaces */
-        --text: #1f1813; /* espresso text */
-        --muted: #66584c; /* secondary text */
-        --copper: #eb7813; /* brand accent (fills) */
-        --accent: #b0570d; /* deep copper, safe for text on white */
-        --hairline: #e8dfd2;
-        --serif: "Cormorant Garamond", Georgia, serif;
-        --sans: "Outfit", "Inter", sans-serif;
+        --white: #ffffff;
+        --black: #000000;
+        --grey: #5c5c5c;
+        --bulb: #ffbf4d;
+        --gutter: clamp(1.25rem, 4vw, 4rem);
+        --section: clamp(4rem, 8vw, 7rem);
+        --ink: #000000;
+        --on-ink: #ffffff;
+        --line: #dedede;
       }
-
+      /* Time of day, set by the script as you scroll. Every sky keeps text readable. */
+      :root[data-sky="golden"],
+      :root[data-sky="sunset"] {
+        --line: #d9c3a4;
+      }
+      :root:is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) {
+        --ink: #ffffff;
+        --on-ink: #000000;
+        --line: #5d5a80;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
       html {
         scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
       }
-
-      body.al-page {
-        background: var(--paper);
-        color: var(--text);
-        font-family: var(--sans);
-        font-weight: 400;
+      body {
+        margin: 0;
+        background: var(--white);
+        color: var(--ink);
+        transition: color 0.4s;
+        font: 400 1.125rem/1.55 "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
-
-      .al-wrap {
-        max-width: 72rem;
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      dl,
+      dd,
+      figure {
+        margin: 0;
+        padding: 0;
+      }
+      h1,
+      h2 {
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2.75rem, 6.1vw, 6rem);
+        line-height: 1;
+      }
+      h2 {
+        font-size: clamp(2.1rem, 4.2vw, 3.9rem);
+        line-height: 1.05;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 4px;
+      }
+      .wrap {
+        max-width: 90rem;
         margin: 0 auto;
-        padding: 0 1.25rem;
+        padding: 0 var(--gutter);
       }
-      @media (min-width: 768px) {
-        .al-wrap {
-          padding: 0 2.5rem;
-        }
+      .muted {
+        color: var(--grey);
       }
 
-      /* ---------- Type ---------- */
-      .al-eyebrow {
-        font-family: var(--sans);
-        font-size: 0.75rem;
+      .button {
+        display: inline-block;
+        padding: 1rem 1.6rem;
+        border-radius: 0.5rem;
+        background: var(--ink);
+        color: var(--on-ink);
         font-weight: 500;
-        letter-spacing: 0.28em;
-        text-transform: uppercase;
-        color: var(--muted);
+        line-height: 1.2;
+        text-decoration: none;
       }
-      .al-display {
-        font-family: var(--serif);
-        font-weight: 500;
-        line-height: 1.06;
-        letter-spacing: -0.01em;
-        color: var(--text);
-      }
-      .al-display em {
-        font-style: italic;
-        color: var(--accent);
-      }
-      .al-h2 {
-        font-family: var(--serif);
-        font-weight: 600;
-        font-size: clamp(1.9rem, 3.5vw, 2.6rem);
-        line-height: 1.12;
-        color: var(--text);
-      }
-      .al-body {
-        color: var(--muted);
-        font-size: 1.05rem;
-        line-height: 1.75;
-        max-width: 38rem;
+      .button:hover {
+        background: var(--bulb);
+        color: var(--black);
       }
 
-      /* ---------- Buttons ---------- */
-      .al-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        font-family: var(--sans);
-        font-weight: 500;
-        font-size: 0.95rem;
-        letter-spacing: 0.02em;
-        padding: 0.85rem 1.7rem;
-        border-radius: 999px;
-        cursor: pointer;
-        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      }
-      .al-btn:focus-visible {
-        outline: 2px solid var(--copper);
-        outline-offset: 3px;
-      }
-      .al-btn-primary {
-        background: var(--copper);
-        color: #fff;
-      }
-      .al-btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 30px rgba(235, 120, 19, 0.35);
-      }
-      .al-btn-ghost {
-        border: 1px solid var(--hairline);
-        color: var(--text);
-        background: transparent;
-      }
-      .al-btn-ghost:hover {
-        border-color: var(--copper);
-        color: var(--accent);
-      }
-
-      /* ---------- Hero ---------- */
-      .al-hero {
-        position: relative;
-        padding: 9.5rem 0 5rem;
-        overflow: hidden;
-      }
-      .al-hero::before {
-        /* candlelight glow behind the card */
-        content: "";
-        position: absolute;
-        top: -20%;
-        right: -15%;
-        width: 55rem;
-        height: 55rem;
-        background: radial-gradient(closest-side, rgba(235, 120, 19, 0.13), transparent 70%);
+      /* Sky, sun and string lights */
+      .sky,
+      .sun {
+        position: fixed;
         pointer-events: none;
       }
-      /* ---------- Night map of bookings ---------- */
-      .al-map {
-        position: absolute;
+      .sky {
         inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        overflow: hidden;
-        /* fade the map out toward the bottom edge of the hero */
-        -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
-        mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.9s;
+        will-change: opacity;
       }
-      .al-map svg {
+      .sky.golden {
+        background: linear-gradient(#ffffff, #ffe3bd);
+      }
+      .sky.sunset {
+        background: linear-gradient(#ffd9ab, #f99c63);
+      }
+      .sky.dusk {
+        background: linear-gradient(#171a40, #472545);
+      }
+      .sky.night {
+        background: linear-gradient(#0a0d24, #2b1d42);
+      }
+      /* later skies cover earlier ones, so each fade is a single layer */
+      :root:is([data-sky="golden"], [data-sky="sunset"], [data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .sky.golden,
+      :root:is([data-sky="sunset"], [data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .sky.sunset,
+      :root:is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .sky.dusk,
+      :root:is([data-sky="night"], [data-sky="last-light"]) .sky.night {
+        opacity: 1;
+      }
+      /* A low sun turns red, which keeps white text legible over it. Once no
+         text sits on it, it goes back to full colour. */
+      .sun .low {
+        opacity: 0;
+        transition: opacity 0.9s;
+      }
+      :root:is([data-sky="dusk"], [data-sky="night"]) .sun .low {
+        opacity: 1;
+      }
+      .sun {
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        visibility: hidden;
+      }
+      .page {
+        position: relative;
+      }
+      .lights {
+        height: 6.5rem;
+        margin-top: clamp(3rem, 6vw, 5.5rem);
+        overflow: visible;
+      }
+      .lights svg {
+        display: block;
         width: 100%;
         height: 100%;
-        display: block;
+        overflow: visible;
       }
-      .al-hero .al-wrap {
-        position: relative;
-        z-index: 1;
-      }
-      .al-map-dot {
-        fill: var(--accent);
-      }
-      .al-map-flare {
-        fill: var(--copper);
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: al-flare 3.4s ease-out forwards;
-      }
-      .al-map-ripple {
+      .lights .wire {
         fill: none;
-        stroke: var(--copper);
-        stroke-width: 1;
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: al-ripple 3.4s ease-out forwards;
+        stroke: var(--ink);
+        stroke-width: 1.5;
       }
-      @keyframes al-flare {
-        0% { opacity: 0; transform: scale(0.6); }
-        12% { opacity: 1; transform: scale(1.6); }
-        70% { opacity: 0.9; transform: scale(1.3); }
-        100% { opacity: 0; transform: scale(0.8); }
+      .lights .cap {
+        fill: var(--ink);
       }
-      @keyframes al-ripple {
-        0% { opacity: 0.7; transform: scale(0.4); }
-        60% { opacity: 0.25; transform: scale(3); }
-        100% { opacity: 0; transform: scale(4.2); }
+      .lights .glass {
+        fill: transparent;
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        transition: fill 0.25s, stroke 0.25s;
       }
-      .al-map-label {
-        position: absolute;
-        transform: translate(-50%, -140%);
-        font-family: var(--sans);
-        font-size: 0.62rem;
-        font-weight: 500;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--accent);
-        background: rgba(255, 255, 255, 0.92);
-        border: 1px solid var(--hairline);
-        box-shadow: 0 6px 18px rgba(70, 45, 20, 0.08);
-        padding: 0.32rem 0.65rem;
-        border-radius: 2px;
-        white-space: nowrap;
+      .lights .glow {
+        fill: url(#bulb-glow);
         opacity: 0;
-        animation: al-label 3.4s ease forwards;
+        transition: opacity 0.45s;
       }
-      @keyframes al-label {
-        0% { opacity: 0; }
-        12% { opacity: 1; }
-        72% { opacity: 1; }
-        100% { opacity: 0; }
+      .lights .on .glass {
+        fill: var(--bulb);
+        stroke: var(--bulb);
       }
-      @media (max-width: 640px) {
-        .al-map-label {
-          display: none;
-        }
-        .al-card {
-          padding: 1.5rem 1.1rem 1.25rem;
-        }
+      .lights .on .glow {
+        opacity: 0.75;
       }
-
-      .al-hero-grid {
-        display: grid;
-        gap: 3.5rem;
-        align-items: center;
+      [data-sky="sunset"] .lights .on .glass {
+        fill: #fff1c4;
+        stroke: #fff1c4;
       }
-      .al-hero-grid > * {
-        min-width: 0; /* let the card shrink on narrow screens instead of overflowing */
+      :is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .lights .on .glass {
+        fill: #ffe2a3;
       }
-      @media (min-width: 960px) {
-        .al-hero-grid {
-          grid-template-columns: 1.05fr 0.95fr;
-          gap: 4.5rem;
-        }
-      }
-      .al-hero .al-display {
-        font-size: clamp(2.6rem, 6vw, 4.3rem);
-        margin: 1.2rem 0 1.5rem;
+      :is([data-sky="dusk"], [data-sky="night"], [data-sky="last-light"]) .lights .on .glow {
+        opacity: 1;
       }
 
-      /* ---------- Signature: the 11:47 PM inquiry ---------- */
-      .al-card {
-        position: relative;
-        background: var(--card);
-        border: 1px solid var(--hairline);
-        border-radius: 4px; /* stationery, not app */
-        padding: 2rem 1.75rem 1.75rem;
-        box-shadow: 0 30px 60px rgba(70, 45, 20, 0.12);
-        max-width: 27rem;
-        margin: 0 auto;
+      /* Holiday snow. The script adds .snowing between Dec 1 and Jan 7. */
+      .snow {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
         width: 100%;
-      }
-      .al-card::before {
-        /* deckled inner keyline, like an invitation */
-        content: "";
-        position: absolute;
-        inset: 9px;
-        border: 1px solid rgba(176, 87, 13, 0.16);
-        border-radius: 2px;
+        height: 100%;
         pointer-events: none;
       }
-      .al-card-head {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.2rem 1rem;
-        justify-content: space-between;
-        align-items: baseline;
-        border-bottom: 1px solid var(--hairline);
-        padding-bottom: 0.9rem;
-        margin-bottom: 1.2rem;
+      .snowing body {
+        /* a little winter sky, so white snow shows up */
+        background: linear-gradient(#b9cee2, #e9f1f8 100vh, #ffffff 160vh) no-repeat var(--white);
       }
-      .al-card-head .venue {
-        font-family: var(--serif);
-        font-size: 1.15rem;
-        font-style: italic;
-        color: var(--accent);
+      .snowing .reel {
+        position: relative;
       }
-      .al-stamp {
-        font-size: 0.68rem;
-        letter-spacing: 0.22em;
-        text-transform: uppercase;
-        color: var(--muted);
+      /* snow falls in front of the video but behind anything you read */
+      .snowing :is(.top, .hero-text, figcaption, .lights, section, footer) {
+        position: relative;
+        z-index: 2;
       }
-      .al-msg {
-        max-width: 88%;
-        padding: 0.8rem 1rem;
-        border-radius: 14px;
-        font-size: 0.92rem;
-        line-height: 1.55;
-        margin-bottom: 0.9rem;
-        opacity: 0;
-        transform: translateY(10px);
-        animation: al-msg-in 0.5s ease forwards;
+      .pile {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: -5px;
+        overflow: visible;
+        pointer-events: none;
+        /* grows up from the top edge of the video */
+        transform-origin: 0 0;
+        animation: pile-up 50s ease-out both;
       }
-      .al-msg .al-time {
-        display: block;
-        margin-top: 0.35rem;
-        font-size: 0.66rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        opacity: 0.65;
-      }
-      .al-msg-guest {
-        background: var(--paper-2);
-        color: var(--text);
-        border-bottom-left-radius: 3px;
-      }
-      .al-msg-bot {
-        background: var(--copper);
-        color: #fff;
-        margin-left: auto;
-        border-bottom-right-radius: 3px;
-      }
-      .al-msg-bot .al-time {
-        opacity: 0.85;
-      }
-      .al-msg-1 { animation-delay: 0.6s; }
-      .al-msg-2 { animation-delay: 1.7s; }
-      .al-msg-3 { animation-delay: 3s; }
-      .al-msg-4 { animation-delay: 4.4s; }
-      @keyframes al-msg-in {
-        to {
-          opacity: 1;
-          transform: translateY(0);
+      @keyframes pile-up {
+        from {
+          transform: scaleY(0.45);
         }
       }
-      .al-card-foot {
-        margin-top: 0.4rem;
-        padding-top: 0.9rem;
-        border-top: 1px solid var(--hairline);
-        text-align: center;
-        font-size: 0.72rem;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--muted);
-        opacity: 0;
-        animation: al-msg-in 0.6s ease 5.4s forwards;
+
+      /* Header */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 5.5rem;
       }
-      .al-card-foot strong {
-        color: var(--accent);
+      .top img {
+        display: block;
+        width: 9.5rem;
+        height: auto;
+      }
+      .top nav a {
+        font-weight: 500;
+        text-underline-offset: 0.3em;
+      }
+
+      /* Hero */
+      .hero {
+        display: grid;
+        gap: 3.5rem;
+        padding-top: 1.5rem;
+      }
+      .hero-text p {
+        max-width: 29rem;
+        margin: 1.75rem 0 2.25rem;
+        font-size: 1.25rem;
+        line-height: 1.5;
+      }
+      .reel-frame {
+        position: relative;
+        aspect-ratio: 9 / 16;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        background: #17120d url("assets/reels/one-space.webp") center / cover;
+      }
+      .reel-frame video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .reel-toggle {
+        position: absolute;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        min-width: 5rem;
+        min-height: 2.75rem;
+        border: 0;
+        border-radius: 0.375rem;
+        background: rgba(0, 0, 0, 0.65);
+        color: var(--white);
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .reel figcaption {
+        margin-top: 0.9rem;
+        font-size: 1rem;
+        line-height: 1.4;
+      }
+      @media (min-width: 56rem) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: clamp(2.5rem, 6vw, 7rem);
+          align-items: center;
+          padding-top: 0;
+        }
+        .reel-frame {
+          height: min(calc(100vh - 10.5rem), 52rem);
+          min-height: 32rem;
+        }
+      }
+
+      section {
+        padding-top: var(--section);
+      }
+
+      /* What to promote */
+      .split {
+        display: grid;
+        gap: 3rem;
+      }
+      @media (min-width: 56rem) {
+        .split {
+          grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+          gap: 5rem;
+        }
+      }
+      .goals details {
+        border-bottom: 1px solid var(--line);
+      }
+      .goals details:first-child {
+        border-top: 1px solid var(--line);
+      }
+      .goals summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.35rem 0;
+        font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        cursor: pointer;
+        list-style: none;
+      }
+      .goals summary::-webkit-details-marker {
+        display: none;
+      }
+      /* a small bulb that lights when the row is open */
+      .goals summary::after {
+        content: "";
+        flex: none;
+        width: 1.1rem;
+        height: 1.1rem;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        transition: background 0.2s;
+      }
+      .goals summary:hover::after,
+      .goals details[open] summary::after {
+        background: var(--bulb);
+      }
+      .goals details p {
+        max-width: 32rem;
+        padding: 0 2.5rem 1.6rem 0;
+      }
+
+      /* Steps */
+      .steps {
+        display: grid;
+        gap: 2.5rem;
+        margin-top: 3.5rem;
+        list-style: none;
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+      }
+      .steps li::before {
+        content: counter(step);
+        display: block;
+        margin-bottom: 0.75rem;
+        font-size: 1.5rem;
         font-weight: 500;
       }
-      @media (prefers-reduced-motion: reduce) {
-        .al-msg,
-        .al-card-foot {
-          animation: none;
-          opacity: 1;
-          transform: none;
+      .steps h3,
+      .answers dt {
+        margin-bottom: 0.4rem;
+        font-size: 1.35rem;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        line-height: 1.3;
+      }
+      .steps p {
+        max-width: 24rem;
+      }
+      @media (min-width: 56rem) {
+        .steps {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 4rem;
         }
-        .al-btn-primary:hover {
-          transform: none;
+      }
+
+      /* Answers */
+      .answers {
+        display: grid;
+        gap: 2.5rem;
+      }
+      .answers dd {
+        max-width: 36rem;
+      }
+
+      /* Contact: the sun goes down behind the logo's mountains */
+      .contact {
+        overflow: hidden;
+        padding-top: calc(var(--section) * 1.6);
+        text-align: center;
+      }
+      .contact .lights {
+        margin-top: clamp(2.5rem, 4vw, 3.5rem);
+      }
+      .contact h2 {
+        max-width: 17em;
+        margin: 0 auto;
+      }
+      .contact p {
+        max-width: 30rem;
+        margin: 1.5rem auto 2.25rem;
+      }
+      .contact-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem 2rem;
+      }
+      .contact-links a:not(.button) {
+        font-weight: 500;
+        text-underline-offset: 0.3em;
+      }
+      .horizon {
+        display: block;
+        width: 100%;
+        height: max(14rem, min(30vw, 44vh));
+        margin-top: -3.5rem;
+      }
+      footer {
+        position: relative;
+        margin-top: -3px;
+        padding: 2.5rem 0 3rem;
+        background: var(--black);
+        color: var(--white);
+        font-size: 1rem;
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 2rem;
+      }
+      footer .wrap > :first-child {
+        margin-right: auto;
+      }
+      footer a {
+        text-underline-offset: 0.25em;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pile {
+          animation: none;
         }
         html {
           scroll-behavior: auto;
         }
-      }
-
-      /* ---------- Sections ---------- */
-      .al-section {
-        padding: 5.5rem 0;
-        border-top: 1px solid var(--hairline);
-      }
-      .al-section-head {
-        margin-bottom: 3rem;
-      }
-      .al-section-head .al-body {
-        margin-top: 1rem;
-      }
-
-      /* Why-speed strip */
-      .al-truths {
-        display: grid;
-        gap: 1px;
-        background: var(--hairline);
-        border: 1px solid var(--hairline);
-      }
-      @media (min-width: 768px) {
-        .al-truths {
-          grid-template-columns: repeat(3, 1fr);
+        * {
+          transition: none !important;
         }
-      }
-      .al-truth {
-        background: var(--card);
-        padding: 2.2rem 1.8rem;
-      }
-      .al-truth h3 {
-        font-family: var(--serif);
-        font-style: italic;
-        font-weight: 500;
-        font-size: 1.6rem;
-        color: var(--accent);
-        margin-bottom: 0.7rem;
-      }
-      .al-truth p {
-        color: var(--muted);
-        font-size: 0.95rem;
-        line-height: 1.7;
-      }
-
-      /* Handles grid */
-      .al-handles {
-        display: grid;
-        gap: 2.5rem 3rem;
-      }
-      @media (min-width: 768px) {
-        .al-handles {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
-      .al-handle {
-        border-left: 1px solid var(--hairline);
-        padding-left: 1.5rem;
-        transition: border-color 0.3s ease;
-      }
-      .al-handle:hover {
-        border-left-color: var(--copper);
-      }
-      .al-handle h3 {
-        font-family: var(--serif);
-        font-weight: 600;
-        font-size: 1.45rem;
-        color: var(--text);
-        margin-bottom: 0.5rem;
-      }
-      .al-handle p {
-        color: var(--muted);
-        font-size: 0.98rem;
-        line-height: 1.7;
-      }
-
-      /* Steps */
-      .al-steps {
-        display: grid;
-        gap: 2.5rem;
-      }
-      @media (min-width: 768px) {
-        .al-steps {
-          grid-template-columns: repeat(3, 1fr);
-        }
-      }
-      .al-step .al-stamp {
-        color: var(--accent);
-      }
-      .al-step h3 {
-        font-family: var(--serif);
-        font-weight: 600;
-        font-size: 1.4rem;
-        margin: 0.8rem 0 0.5rem;
-      }
-      .al-step p {
-        color: var(--muted);
-        font-size: 0.98rem;
-        line-height: 1.7;
-      }
-
-      /* CTA */
-      .al-cta {
-        text-align: center;
-        padding: 6.5rem 0;
-        border-top: 1px solid var(--hairline);
-        position: relative;
-        overflow: hidden;
-      }
-      .al-cta::before {
-        content: "";
-        position: absolute;
-        left: 50%;
-        bottom: -60%;
-        transform: translateX(-50%);
-        width: 60rem;
-        height: 40rem;
-        background: radial-gradient(closest-side, rgba(235, 120, 19, 0.1), transparent 70%);
-        pointer-events: none;
-      }
-      .al-cta .al-display {
-        font-size: clamp(2.2rem, 4.5vw, 3.4rem);
-        margin: 1rem auto 1.4rem;
-        max-width: 42rem;
-      }
-      .al-cta .al-body {
-        margin: 0 auto 2.4rem;
-      }
-      .al-cta-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 1rem;
-        position: relative;
-      }
-
-      /* Scroll-to-top: bottom-left, so the chat toggle (bottom-right) doesn't cover it */
-      #scrollTopBtn {
-        right: auto;
-        left: 30px;
-      }
-
-      /* Scroll-reveal (pairs with script.js) */
-      .animate-on-scroll {
-        opacity: 0;
-        transform: translateY(18px);
-        transition: opacity 0.7s ease, transform 0.7s ease;
-      }
-      .animate-on-scroll.is-visible {
-        opacity: 1;
-        transform: none;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .animate-on-scroll {
-          opacity: 1;
-          transform: none;
-          transition: none;
-        }
-      }
-
-      /* ---------- n8n chat: overrides beyond the widget's variables ---------- */
-      .chat-heading h1 {
-        font-family: var(--serif);
-        font-weight: 600;
-        letter-spacing: 0.01em;
-      }
-      .chat-header p {
-        color: var(--muted);
-        font-size: 0.8125rem;
-      }
-      .chat-inputs textarea::placeholder {
-        color: var(--muted);
-      }
-      .chat-window {
-        box-shadow: 0 24px 64px rgba(70, 45, 20, 0.18);
-      }
-      .chat-window-toggle {
-        box-shadow: 0 8px 28px rgba(235, 120, 19, 0.35);
-      }
-      .chat-powered-by,
-      .chat-footer {
-        border-top: 1px solid var(--hairline);
-      }
-      .chat-powered-by a {
-        color: var(--muted);
       }
     </style>
   </head>
-  <body class="al-page">
-    <div class="flex flex-col min-h-screen">
-      <div id="navbar-container"></div>
+  <body>
+    <div class="sky golden" aria-hidden="true"></div>
+    <div class="sky sunset" aria-hidden="true"></div>
+    <div class="sky dusk" aria-hidden="true"></div>
+    <div class="sky night" aria-hidden="true"></div>
+    <svg class="sun" id="sun" viewBox="0 0 100 100" aria-hidden="true">
+      <clipPath id="sun-disc"><circle cx="50" cy="50" r="50" /></clipPath>
+      <g clip-path="url(#sun-disc)">
+          <rect y="0" width="100" height="29" fill="#f9a24f" />
+          <rect y="28" width="100" height="19" fill="#f68648" />
+          <rect y="46" width="100" height="17" fill="#f4683f" />
+          <rect y="62" width="100" height="38" fill="#eb4f38" />
+        <g class="low">
+          <rect y="0" width="100" height="29" fill="#c24a1c" />
+          <rect y="28" width="100" height="19" fill="#b83d20" />
+          <rect y="46" width="100" height="17" fill="#a93123" />
+          <rect y="62" width="100" height="38" fill="#972924" />
+        </g>
+      </g>
+    </svg>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <radialGradient id="bulb-glow">
+        <stop offset="0" stop-color="#ffb52e" stop-opacity="0.75" />
+        <stop offset="0.35" stop-color="#ffb52e" stop-opacity="0.28" />
+        <stop offset="1" stop-color="#ffb52e" stop-opacity="0" />
+      </radialGradient>
+    </svg>
 
-      <main class="flex-grow">
-        <!-- ============ Hero ============ -->
-        <section class="al-hero">
-          <div class="al-map" id="al-map" aria-hidden="true"></div>
-          <div class="al-wrap">
-            <div class="al-hero-grid">
-              <div>
-                <p class="al-eyebrow">AI concierge for event venues</p>
-                <h1 class="al-display">Inquiries arrive at midnight. <em>Your venue answers.</em></h1>
-                <p class="al-body" style="margin-bottom: 2.2rem">
-                  Couples, planners, and companies message several venues in one sitting — and tour the ones that reply first.
-                  Ascentis Labs builds a concierge for your venue that answers every inquiry in seconds,
-                  shares your real availability and packages, and lines up the tour before your competitors open their inbox — you just confirm.
-                </p>
-                <div style="display: flex; flex-wrap: wrap; gap: 1rem">
-                  <a class="al-btn al-btn-primary" href="https://cal.com/ascentis-labs/15min">
-                    Book a demo
-                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                  </a>
-                </div>
-              </div>
+    <div class="page">
+    <header class="wrap top">
+      <a href="#top" aria-label="Ascentis Labs home"
+        ><img src="icons/ascentis-labs-logo.png" alt="Ascentis Labs" width="640" height="141"
+      /></a>
+      <nav><a href="#contact">Get in touch</a></nav>
+    </header>
 
-              <!-- Signature: the 11:47 PM inquiry -->
-              <div class="al-card" aria-label="Example: an inquiry answered instantly at night, with a tour request for the owner to confirm">
-                <div class="al-card-head">
-                  <span class="venue">Willowbrook Manor</span>
-                  <span class="al-stamp">Sat · 11:47 pm</span>
-                </div>
-                <div class="al-msg al-msg-1 al-msg-guest">
-                  Hi! Is October 17th open for an event of around 120 guests?
-                  <span class="al-time">Emma · 11:47 pm</span>
-                </div>
-                <div class="al-msg al-msg-2 al-msg-bot">
-                  Hi Emma! October 17th is open. For 120 guests, the Garden Hall fits beautifully — packages start at $8,900 with catering included.
-                  <span class="al-time">Concierge · 11:47 pm</span>
-                </div>
-                <div class="al-msg al-msg-3 al-msg-guest">
-                  That sounds perfect. Could we tour the venue and meet the owner?
-                  <span class="al-time">Emma · 11:48 pm</span>
-                </div>
-                <div class="al-msg al-msg-4 al-msg-bot">
-                  Of course — the owner usually gives tours Tuesday at 5:30 pm or Saturday at 10 am. Which works best? I'll pass it along, and they'll confirm with you in the morning.
-                  <span class="al-time">Concierge · 11:48 pm</span>
-                </div>
-                <div class="al-card-foot">Answered in 9 seconds · <strong>You confirm the tour in the morning</strong></div>
-              </div>
-            </div>
+    <main id="top">
+      <div class="wrap hero">
+        <div class="hero-text">
+          <h1>Videos that make people want to book your venue.</h1>
+          <p>
+            We're a creative studio for event venues. We make ads, reels and website videos for whatever you want to
+            promote next.
+          </p>
+          <a class="button" href="#contact">Get in touch</a>
+        </div>
+
+        <figure class="reel">
+          <div class="reel-frame">
+            <video
+              id="reel"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster="assets/reels/one-space.webp"
+              data-src="assets/reels/one-space.mp4"
+              aria-label="An empty event space sets itself up for a private dinner, a corporate gala and a birthday."
+            ></video>
+            <button class="reel-toggle" id="reel-toggle" type="button">Play</button>
           </div>
-        </section>
+          <figcaption>
+            One Space, Every Event
+            <span class="muted"><br />Concept for Freedom Venue, Scarborough</span>
+          </figcaption>
+        </figure>
+      </div>
 
-        <!-- ============ Why speed wins ============ -->
-        <section class="al-section">
-          <div class="al-wrap">
-            <div class="al-section-head animate-on-scroll">
-              <p class="al-eyebrow">The problem</p>
-              <h2 class="al-h2" style="margin-top: 1rem">The inquiry you answer Monday morning was decided Friday night.</h2>
-              <p class="al-body">
-                Venue teams are on the floor running events — not at a desk refreshing the inbox.
-                Meanwhile the people filling that inbox are comparing venues in real time.
-              </p>
-            </div>
-            <div class="al-truths animate-on-scroll">
-              <div class="al-truth">
-                <h3>Evenings &amp; weekends</h3>
-                <p>That's when people plan their events — and exactly when your team is busiest on the floor or off the clock.</p>
-              </div>
-              <div class="al-truth">
-                <h3>First reply, first tour</h3>
-                <p>Clients shortlist the venues that respond while the idea is fresh. Slow replies quietly fall off the list.</p>
-              </div>
-              <div class="al-truth">
-                <h3>Every inquiry counts</h3>
-                <p>A single booked event is worth thousands. One missed inquiry a month is real revenue walking to a competitor.</p>
-              </div>
-            </div>
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="golden">
+        <div class="wrap split">
+          <h2>You have more than one thing to promote.</h2>
+          <div class="goals">
+            <details name="goal" open>
+              <summary>Weddings</summary>
+              <p>Help couples picture their day in your space before they've booked a tour.</p>
+            </details>
+            <details name="goal">
+              <summary>Corporate events</summary>
+              <p>Show planners it works for their event in the few seconds they'll give you.</p>
+            </details>
+            <details name="goal">
+              <summary>Slow months</summary>
+              <p>Give people a reason to book January, not only June.</p>
+            </details>
+            <details name="goal">
+              <summary>A new or renovated space</summary>
+              <p>Launch it with something people stop to watch.</p>
+            </details>
+            <details name="goal">
+              <summary>Your name</summary>
+              <p>Post a new idea regularly, so yours is the venue people think of first.</p>
+            </details>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- ============ What the concierge handles ============ -->
-        <section class="al-section">
-          <div class="al-wrap">
-            <div class="al-section-head animate-on-scroll">
-              <p class="al-eyebrow">What it handles</p>
-              <h2 class="al-h2" style="margin-top: 1rem">Everything between “first message” and “tour booked.”</h2>
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="sunset">
+        <div class="wrap">
+          <h2>There's no shoot to organize.</h2>
+          <ol class="steps">
+            <li>
+              <h3>Tell us what you want to book more of</h3>
+              <p>A short call or a couple of emails is enough to start.</p>
+            </li>
+            <li>
+              <h3>Pick an idea</h3>
+              <p>We bring a few directions made for your venue. You choose the one you like.</p>
+            </li>
+            <li>
+              <h3>Put it to work</h3>
+              <p>You get finished videos, sized for Instagram, ads or your website.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <div class="lights" aria-hidden="true"></div>
+      <section data-sky="dusk">
+        <div class="wrap split">
+          <h2>Before you ask</h2>
+          <dl class="answers">
+            <div>
+              <dt>Are the videos made with AI?</dt>
+              <dd>
+                Yes. We come up with the idea and direct every video. AI lets us make it without a crew in your building.
+                If your space is in it, we work from real photos so it matches what guests will see.
+              </dd>
             </div>
-            <div class="al-handles animate-on-scroll">
-              <div class="al-handle">
-                <h3>Date &amp; availability questions</h3>
-                <p>The concierge knows your calendar and answers “is June 6th open?” with a real yes or no — plus nearby alternatives when it isn't.</p>
-              </div>
-              <div class="al-handle">
-                <h3>Pricing &amp; packages</h3>
-                <p>It presents your packages the way you would — accurate numbers, the right spaces for the guest count, no guesswork.</p>
-              </div>
-              <div class="al-handle">
-                <h3>Tour requests</h3>
-                <p>Interested clients pick from your tour times, and the request lands with you as a pending hold — you confirm it, so your schedule stays yours.</p>
-              </div>
-              <div class="al-handle">
-                <h3>Follow-ups that don't slip</h3>
-                <p>Clients who go quiet get a warm, well-timed nudge — so no one falls through the cracks between events.</p>
-              </div>
+            <div>
+              <dt>Does it have to be about the room?</dt>
+              <dd>No. It can be about a type of event, a season, an offer or your name.</dd>
             </div>
+            <div>
+              <dt>We already have a photographer.</dt>
+              <dd>Keep them. We fill the gaps between shoots, and make the things a camera can't.</dd>
+            </div>
+            <div>
+              <dt>Who owns the videos?</dt>
+              <dd>You do. Post them, run them as ads or put them on your website.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" data-sky="night">
+        <div class="wrap">
+          <h2>Tell us what you want to book more of.</h2>
+          <p>
+            Email <a href="mailto:team@ascentislabs.com">team@ascentislabs.com</a> and Areeb, who runs the studio, will
+            write back.
+          </p>
+          <div class="contact-links">
+            <a class="button" href="mailto:team@ascentislabs.com?subject=Videos%20for%20our%20venue">Email us</a>
+            <a href="https://cal.com/ascentis-labs/15min">Book a 15 minute call</a>
           </div>
-        </section>
+        </div>
+        <div class="lights" aria-hidden="true"></div>
+        <svg class="horizon" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path
+            d="M-600 480V455L-330 420L-120 452L60 405L190 440L330 372L430 418L560 330L640 388L730 318L830 392L920 340L1040 420L1150 378L1290 442L1440 402L1620 450L1800 420L2040 455V480Z"
+          />
+        </svg>
+      </section>
+    </main>
 
-        <!-- ============ How it works ============ -->
-        <section class="al-section">
-          <div class="al-wrap">
-            <div class="al-section-head animate-on-scroll">
-              <p class="al-eyebrow">Working with us</p>
-              <h2 class="al-h2" style="margin-top: 1rem">Live on your website in weeks, not months.</h2>
-            </div>
-            <div class="al-steps animate-on-scroll">
-              <div class="al-step">
-                <span class="al-stamp">Step one</span>
-                <h3>We learn your venue</h3>
-                <p>Your spaces, packages, pricing, tour times, and the way you like to talk to clients — gathered in one working session.</p>
-              </div>
-              <div class="al-step">
-                <span class="al-stamp">Step two</span>
-                <h3>We build your concierge</h3>
-                <p>A concierge trained on your venue, connected to your calendar and inquiry channels. You review every answer before launch.</p>
-              </div>
-              <div class="al-step">
-                <span class="al-stamp">Step three</span>
-                <h3>It works every night</h3>
-                <p>Inquiries answered in seconds, tour requests waiting for your one-tap confirmation each morning. We monitor, refine, and report what it brought in.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ============ CTA ============ -->
-        <section class="al-cta">
-          <div class="al-wrap">
-            <p class="al-eyebrow animate-on-scroll">Ascentis Labs</p>
-            <h2 class="al-display animate-on-scroll">Stop losing bookings to <em>faster inboxes.</em></h2>
-            <p class="al-body animate-on-scroll">
-              Book a 15-minute demo and watch the concierge answer a real inquiry for a venue like yours.
-            </p>
-            <div class="al-cta-actions animate-on-scroll">
-              <a class="al-btn al-btn-primary" href="https://cal.com/ascentis-labs/15min">
-                Book a demo
-                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <div id="footer-container"></div>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 Ascentis Labs</span>
+        <a href="https://www.linkedin.com/company/ascentislabs/">LinkedIn</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </footer>
     </div>
 
-    <button id="scrollTopBtn" title="Go to top">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-        <path fill-rule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5z"/>
-      </svg>
-    </button>
-
-    <script src="script/script.js"></script>
     <script>
-      // Night city of bookings: a faint street grid (one venue's city) where
-      // intersections flare as illustrative "bookings" with small labels.
+      // Day to night. The sun leaves the logo, sinks and grows as you scroll, and
+      // ends up behind the mountains. Bulbs switch on one by one along the way.
       (function () {
-        const host = document.getElementById('al-map');
-        if (!host) return;
+        var root = document.documentElement;
+        var sun = document.getElementById("sun");
+        var logo = document.querySelector(".top img");
+        var scene = document.querySelector(".horizon");
+        var links = document.querySelector(".contact-links");
+        var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var skies = [].slice.call(document.querySelectorAll("section[data-sky]"));
+        var strings = [].slice.call(document.querySelectorAll(".lights"));
+        var from, to, max, queued;
 
-        const W = 1000, H = 520;
-        const svgNS = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(svgNS, 'svg');
-        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-
-        // Irregular street spacing, like real blocks
-        const xs = [], ys = [];
-        for (let x = 25; x < W; x += 45 + Math.random() * 35) xs.push(x);
-        for (let y = 20; y < H; y += 45 + Math.random() * 32) ys.push(y);
-
-        const line = (x1, y1, x2, y2, op) => {
-          const l = document.createElementNS(svgNS, 'line');
-          l.setAttribute('x1', x1); l.setAttribute('y1', y1);
-          l.setAttribute('x2', x2); l.setAttribute('y2', y2);
-          l.setAttribute('stroke', '#b0570d');
-          l.setAttribute('stroke-width', '0.7');
-          l.setAttribute('opacity', op.toFixed(3));
-          svg.appendChild(l);
-        };
-
-        // Streets across the full hero
-        xs.forEach((x) => line(x, 0, x, H, 0.04 + Math.random() * 0.04));
-        ys.forEach((y) => line(0, y, W, y, 0.035 + Math.random() * 0.035));
-        // Diagonal avenues cutting across the grid
-        line(-40, H * 0.85, W * 0.65, -30, 0.06);
-        line(-30, H * 0.25, W * 0.6, H + 30, 0.05);
-        line(W * 0.45, -30, W + 40, H * 0.9, 0.045);
-
-        // Intersections; skip some so blocks feel organic
-        const dots = [];
-        xs.forEach((x) => {
-          ys.forEach((y) => {
-            if (Math.random() < 0.3) return;
-            const c = document.createElementNS(svgNS, 'circle');
-            c.setAttribute('cx', x); c.setAttribute('cy', y);
-            c.setAttribute('r', '1.4');
-            c.setAttribute('class', 'al-map-dot');
-            c.setAttribute('opacity', (0.06 + Math.random() * 0.09).toFixed(2));
-            svg.appendChild(c);
-            dots.push({ x, y, el: c });
-          });
-        });
-        host.appendChild(svg);
-
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        const labels = [
-          'Tour request · 11:52 pm',
-          'Inquiry answered · 9 seconds',
-          'Date check · 12:04 am',
-          'Follow-up sent · 10:15 pm',
-          'Pricing sent · 11:21 pm',
-          'Tour request · 12:38 am',
-          'Inquiry answered · 7 seconds',
-        ];
-        let labelIndex = Math.floor(Math.random() * labels.length);
-
-        // Pings can land anywhere on the grid except behind the hero text,
-        // the demo card or the navbar; measured live so it holds on mobile
-        // where the column and card stack.
-        const card = document.querySelector('.al-card');
-        const obstacles = [
-          document.querySelector('.al-hero-grid > div:first-child'),
-          card,
-          document.getElementById('main-navbar'),
-        ];
-        const clearOfCard = (el, pad = 28) => {
-          const r = el.getBoundingClientRect();
-          return obstacles.every((o) => {
-            if (!o) return true;
-            const c = o.getBoundingClientRect();
-            return r.right < c.left - pad || r.left > c.right + pad || r.bottom < c.top - pad || r.top > c.bottom + pad;
-          });
-        };
-
-        function flare(withLabel) {
-          if (!dots.length) return;
-          // navbar is injected after load, so look it up again if missing
-          if (!obstacles[2]) obstacles[2] = document.getElementById('main-navbar');
-          // Place a label above a dot's real on-screen position, clamped so it
-          // never bleeds off the hero; null if it would cover text or the card.
-          const placeLabel = (d) => {
-            const hostRect = host.getBoundingClientRect();
-            const dotRect = d.el.getBoundingClientRect();
-            const lx = ((dotRect.left + dotRect.width / 2 - hostRect.left) / hostRect.width) * 100;
-            const ly = ((dotRect.top + dotRect.height / 2 - hostRect.top) / hostRect.height) * 100;
-            const el = document.createElement('div');
-            el.className = 'al-map-label';
-            el.textContent = labels[labelIndex];
-            el.style.left = Math.min(80, Math.max(12, lx)) + '%';
-            el.style.top = Math.min(88, Math.max(7, ly)) + '%';
-            host.appendChild(el);
-            if (clearOfCard(el, 16)) return el;
-            el.remove();
-            return null;
-          };
-
-          // Labelled pings look for a dot where the label fits too; if none
-          // turns up, the ping still shows without one.
-          let pick = null;
-          let tag = null;
-          for (let tries = 0; tries < 60 && !pick; tries++) {
-            const d = dots[Math.floor(Math.random() * dots.length)];
-            if (!clearOfCard(d.el)) continue;
-            if (withLabel && tries < 50) {
-              tag = placeLabel(d);
-              if (!tag) continue;
-              labelIndex = (labelIndex + 1) % labels.length;
+        function hang(box) {
+          var w = box.clientWidth;
+          var swags = Math.max(2, Math.round(w / 460));
+          var span = w / swags;
+          var sag = Math.min(58, span * 0.2);
+          var per = Math.max(4, Math.round(span / 66));
+          var wire = "M0 6";
+          var bulbs = "";
+          for (var i = 0; i < swags; i++) {
+            wire += "Q" + (i + 0.5) * span + " " + (6 + sag * 2) + " " + (i + 1) * span + " 6";
+            for (var b = 0; b < per; b++) {
+              var t = (b + 0.5) / per;
+              var x = (i + t) * span;
+              var y = 6 + 4 * sag * t * (1 - t);
+              bulbs +=
+                '<g class="bulb" transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')">' +
+                '<circle class="glow" cy="15" r="38"/><rect class="cap" x="-3" width="6" height="8" rx="1"/>' +
+                '<path class="glass" d="M-3 8C-3 11-6.5 12-6.5 16.5a6.5 6.5 0 0 0 13 0C6.5 12 3 11 3 8Z"/></g>';
             }
-            pick = d;
           }
-          if (!pick) return;
-          const { x, y } = pick;
-
-          const spot = document.createElementNS(svgNS, 'circle');
-          spot.setAttribute('cx', x); spot.setAttribute('cy', y);
-          spot.setAttribute('r', '2.4');
-          spot.setAttribute('class', 'al-map-flare');
-          const ring = document.createElementNS(svgNS, 'circle');
-          ring.setAttribute('cx', x); ring.setAttribute('cy', y);
-          ring.setAttribute('r', '5');
-          ring.setAttribute('class', 'al-map-ripple');
-          svg.appendChild(ring);
-          svg.appendChild(spot);
-
-          setTimeout(() => { spot.remove(); ring.remove(); if (tag) tag.remove(); }, 3500);
+          box.innerHTML = '<svg><path class="wire" d="' + wire + '"/>' + bulbs + "</svg>";
+          box.bulbs = [].slice.call(box.querySelectorAll(".bulb"));
         }
 
-        // Each burst: several pings at once across the map, two carrying labels
-        function burst() {
-          const count = 2 + Math.floor(Math.random() * 3); // 2–4 pings
-          for (let i = 0; i < count; i++) {
-            setTimeout(() => flare(i < 2), Math.random() * 900);
-          }
+        function measure() {
+          strings.forEach(function (box) {
+            if (box.width !== box.clientWidth) hang(box);
+            box.width = box.clientWidth;
+          });
+          var vh = innerHeight;
+          max = Math.max(1, root.scrollHeight - vh);
+          var l = logo.getBoundingClientRect();
+          var s = scene.getBoundingClientRect();
+          var size = s.height * 1.39;
+          // The sun's place inside the logo image, then its place behind the mountains
+          from = { x: l.left + l.width * 0.1203, y: l.top + scrollY + l.height * 0.5, d: l.width * 0.229 };
+          to = { x: root.clientWidth / 2, y: s.bottom + scrollY - max - s.height * 0.185, d: size };
+          sun.style.width = sun.style.height = size + "px";
+          draw();
         }
 
-        setTimeout(burst, 1200);
-        setInterval(burst, 4200);
+        function draw() {
+          queued = false;
+          var vh = innerHeight;
+          var p = still ? 1 : Math.min(1, Math.max(0, scrollY / max));
+          var d = from.d + (to.d - from.d) * Math.pow(p, 1.6);
+          var x = from.x + (to.x - from.x) * Math.pow(p, 2.6); // hugs the left, away from the text
+          var y = from.y + (to.y - from.y) * Math.sin((p * Math.PI) / 2);
+          sun.style.transform = "translate(" + (x - d / 2) + "px," + (y - d / 2) + "px) scale(" + d / to.d + ")";
+          sun.style.visibility = !still || scrollY / max > 0.9 ? "visible" : "hidden";
+
+          var sky = "day";
+          skies.forEach(function (section) {
+            if (section.getBoundingClientRect().top < vh * 0.62) sky = section.dataset.sky;
+          });
+          if (sky === "night" && links.getBoundingClientRect().bottom < y - d / 2) sky = "last-light";
+          if (root.dataset.sky !== sky) root.dataset.sky = sky;
+
+          strings.forEach(function (box) {
+            var top = box.getBoundingClientRect().top;
+            var lit = still || p > 0.98 ? 1 : (vh * 0.92 - top) / (vh * 0.5);
+            var count = Math.round(Math.min(1, Math.max(0, lit)) * box.bulbs.length);
+            if (count === box.count) return;
+            box.count = count;
+            box.bulbs.forEach(function (bulb, i) {
+              bulb.classList.toggle("on", i < count);
+            });
+          });
+        }
+
+        function queue() {
+          if (!queued) queued = requestAnimationFrame(draw);
+        }
+        addEventListener("scroll", queue, { passive: true });
+        addEventListener("resize", measure);
+        addEventListener("load", measure);
+        new ResizeObserver(measure).observe(document.querySelector("main"));
+        measure();
       })();
-    </script>
-    <script>
-      // Load Navbar and initialize
-      fetch('navbar.html')
-        .then(response => response.text())
-        .then(data => {
-          document.getElementById('navbar-container').innerHTML = data;
-          initializeNavbar(); // This function is from script.js
-        });
 
-      // Load Footer
-      fetch('footer.html')
-        .then(response => response.text())
-        .then(data => {
-          document.getElementById('footer-container').innerHTML = data;
-        });
-    </script>
-    <script type="module">
-      import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat@1.29.1/dist/chat.bundle.es.js';
+      // Holiday snow: slow flakes, a gust of wind now and then, and a snowbank on
+      // top of the video. Switches itself off outside Dec 1 to Jan 7.
+      (function () {
+        var now = new Date();
+        var holidays = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 7);
+        if (!holidays) return;
+        var root = document.documentElement;
+        root.classList.add("snowing");
 
-      createChat({
-        webhookUrl: 'https://primary-production-4bb5.up.railway.app/webhook/a889d2ae-2159-402f-b326-5f61e90f602e/chat',
-        initialMessages: ['Hello, Case here with Ascentis Labs, how can I help you today?'],
-        metadata: {
-          page: window.location.pathname,
-          referrer: document.referrer
-        },
-        i18n: {
-          en: {
-            title: 'Ascentis Labs',
-            subtitle: 'Ask us anything — we reply in seconds.',
-            footer: '',
-            getStarted: 'New Conversation',
-            inputPlaceholder: 'Type your question…'
+        // The snowbank
+        var reel = document.querySelector(".reel");
+        var frame = document.querySelector(".reel-frame");
+        var NS = "http://www.w3.org/2000/svg";
+        var pile = document.createElementNS(NS, "svg");
+        pile.setAttribute("class", "pile");
+        pile.setAttribute("aria-hidden", "true");
+        reel.insertBefore(pile, frame);
+        function bank() {
+          var w = frame.clientWidth + 10;
+          var tall = 34;
+          var top = [];
+          var lip = [];
+          for (var x = 0; x <= w; x += 4) {
+            var t = x / w;
+            var ends = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.32);
+            var drift = 0.68 + 0.22 * Math.sin(x / 58 + 0.6) + 0.1 * Math.sin(x / 27 + 4);
+            top.push(x.toFixed(1) + " " + (-tall * ends * drift).toFixed(1));
+            var hang = 8 + 4 * Math.sin(x / 24 + 2) + 2.5 * Math.sin(x / 10);
+            lip.unshift(x.toFixed(1) + " " + (hang * Math.min(1, ends * 1.2)).toFixed(1));
+          }
+          pile.setAttribute("width", w);
+          pile.setAttribute("height", 1);
+          pile.innerHTML =
+            '<linearGradient id="bank" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + -tall + '" y2="14">' +
+            '<stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f6f9fc"/><stop offset="1" stop-color="#cddae8"/></linearGradient>' +
+            '<path fill="url(#bank)" d="M' + top.join("L") + "L" + lip.join("L") + 'Z"/>';
+        }
+        bank();
+        new ResizeObserver(bank).observe(frame);
+
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        // The falling snow
+        var canvas = document.createElement("canvas");
+        canvas.className = "snow";
+        canvas.setAttribute("aria-hidden", "true");
+        document.body.appendChild(canvas);
+        var ctx = canvas.getContext("2d");
+        var w, h, flakes = [], puffs = [];
+        var wind = 0, push = 0, gustEnds = 0, nextGust = 5, clock = 0, last = 0, lastScroll = scrollY;
+
+        // One soft white flake, with a faint cool edge so it shows on pale skies
+        var flake = document.createElement("canvas");
+        flake.width = flake.height = 32;
+        var fx = flake.getContext("2d");
+        var soft = fx.createRadialGradient(16, 16, 0, 16, 16, 16);
+        soft.addColorStop(0, "#fff");
+        soft.addColorStop(0.55, "#fff");
+        soft.addColorStop(0.72, "rgba(214,228,242,.75)");
+        soft.addColorStop(1, "rgba(150,178,208,0)");
+        fx.fillStyle = soft;
+        fx.fillRect(0, 0, 32, 32);
+
+        function rand(a, b) {
+          return a + Math.random() * (b - a);
+        }
+        // keeps a flake on screen, coming back in from the opposite edge
+        function wrap(v, span) {
+          var full = span + 16;
+          return ((((v + 8) % full) + full) % full) - 8;
+        }
+        function size() {
+          var ratio = Math.min(2, devicePixelRatio || 1);
+          w = innerWidth;
+          h = innerHeight;
+          canvas.width = w * ratio;
+          canvas.height = h * ratio;
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+          var count = Math.round(Math.min(130, Math.max(45, (w * h) / 9500)));
+          while (flakes.length < count) {
+            var near = Math.pow(Math.random(), 1.8); // most flakes are far away
+            flakes.push({
+              x: rand(0, w), y: rand(0, h), near: near, r: 1.8 + near * 3.4,
+              fall: 16 + near * 26, sway: rand(0, 6.3), pace: rand(0.3, 0.8)
+            });
+          }
+          flakes.length = count;
+        }
+        function gust() {
+          push = (Math.random() < 0.75 ? 1 : -1) * rand(80, 145);
+          gustEnds = clock + rand(1.6, 2.8);
+          nextGust = gustEnds + rand(8, 16);
+          // some loose snow lifts off the bank
+          var box = frame.getBoundingClientRect();
+          if (box.top < 0 || box.top > h) return;
+          for (var i = 0; i < 16; i++) {
+            puffs.push({ x: rand(box.left, box.right), y: box.top - rand(8, 20), r: rand(1.4, 2.8), up: rand(8, 34), life: 1 + rand(0, 0.8) });
           }
         }
-      });
+        function frameTick(time) {
+          var dt = Math.min(0.05, (time - last) / 1000 || 0);
+          last = time;
+          clock += dt;
+          if (clock > nextGust) gust();
+          if (clock > gustEnds) push = 0;
+          wind += ((push || 5) - wind) * Math.min(1, dt * (push ? 1.6 : 0.8));
+          var moved = scrollY - lastScroll;
+          lastScroll = scrollY;
+          ctx.clearRect(0, 0, w, h);
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.sway += f.pace * dt;
+            f.x += (wind * (0.45 + f.near * 0.75) + Math.sin(f.sway) * 9) * dt;
+            f.y += (f.fall + Math.abs(wind) * 0.08) * dt - moved * (0.12 + f.near * 0.3);
+            f.y = wrap(f.y, h);
+            f.x = wrap(f.x, w);
+            ctx.globalAlpha = 0.65 + f.near * 0.35;
+            ctx.drawImage(flake, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+          }
+          for (var j = puffs.length - 1; j >= 0; j--) {
+            var u = puffs[j];
+            u.life -= dt * 0.7;
+            if (u.life <= 0) { puffs.splice(j, 1); continue; }
+            u.x += wind * 1.1 * dt;
+            u.y += (14 - u.up * u.life) * dt - moved;
+            ctx.globalAlpha = Math.min(0.9, u.life);
+            ctx.drawImage(flake, u.x - u.r, u.y - u.r, u.r * 2, u.r * 2);
+          }
+          requestAnimationFrame(frameTick);
+        }
+        size();
+        addEventListener("resize", size);
+        requestAnimationFrame(frameTick);
+      })();
+
+      // The still image shows first. The video file is only requested once the
+      // page has loaded and the reel is on screen, and pauses when it scrolls away.
+      (function () {
+        var video = document.getElementById("reel");
+        var toggle = document.getElementById("reel-toggle");
+        var saveData = navigator.connection && navigator.connection.saveData;
+        var stopped = saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function play() {
+          if (!video.src) video.src = video.dataset.src;
+          var p = video.play();
+          if (p) p.catch(function () {});
+        }
+        video.addEventListener("play", function () {
+          toggle.textContent = "Pause";
+        });
+        video.addEventListener("pause", function () {
+          toggle.textContent = "Play";
+        });
+        toggle.addEventListener("click", function () {
+          stopped = !video.paused;
+          if (stopped) video.pause();
+          else play();
+        });
+        function watch() {
+          new IntersectionObserver(
+            function (entries) {
+              if (!entries[0].isIntersecting) video.pause();
+              else if (!stopped) play();
+            },
+            { threshold: 0.2 }
+          ).observe(video);
+        }
+        if (document.readyState === "complete") watch();
+        else addEventListener("load", watch);
+      })();
     </script>
   </body>
 </html>
