@@ -335,6 +335,39 @@
         padding-top: var(--section);
       }
 
+      /* Showcase: the heading takes the first cell, videos fill the rest */
+      .showcase {
+        display: grid;
+        gap: 2.5rem;
+      }
+      .showcase .reel-frame {
+        height: auto;
+        min-height: 0;
+        background: #17120d;
+      }
+      .showcase-intro p {
+        max-width: 24rem;
+        margin-top: 1.5rem;
+      }
+      @media (min-width: 40rem) {
+        .showcase {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 3rem 2rem;
+        }
+        .showcase-intro {
+          grid-column: 1 / -1;
+        }
+      }
+      @media (min-width: 56rem) {
+        .showcase {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 4rem 3rem;
+        }
+        .showcase-intro {
+          grid-column: auto;
+        }
+      }
+
       /* What we make */
       .split {
         display: grid;
@@ -607,7 +640,6 @@
         <figure class="reel">
           <div class="reel-frame">
             <video
-              id="reel"
               muted
               loop
               playsinline
@@ -616,7 +648,7 @@
               data-src="assets/reels/estate.mp4"
               aria-label="The camera glides back from a wedding aisle, through a reception hall and foyer, then rises above a country estate. Text reads: You just toured a venue from your screen. Your next couple could tour yours."
             ></video>
-            <button class="reel-toggle" id="reel-toggle" type="button">Play</button>
+            <button class="reel-toggle" type="button">Play</button>
           </div>
           <figcaption>
             The Estate
@@ -624,6 +656,52 @@
           </figcaption>
         </figure>
       </div>
+
+      <div class="lights" aria-hidden="true"></div>
+      <section id="showcase">
+        <div class="wrap showcase">
+          <div class="showcase-intro">
+            <h2>Showcase</h2>
+            <p>A few videos we've made, for real venues and imagined ones.</p>
+          </div>
+          <figure class="reel">
+            <div class="reel-frame">
+              <video
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster="assets/reels/one-venue.webp"
+                data-src="assets/reels/one-venue.mp4"
+                aria-label="An empty hall sets itself up in stop motion for a conference, a wedding and a holiday party. Text reads: One venue. Every event."
+              ></video>
+              <button class="reel-toggle" type="button">Play</button>
+            </div>
+            <figcaption>
+              One Venue, Every Event
+              <span class="muted"><br />An imagined venue by Ascentis Labs</span>
+            </figcaption>
+          </figure>
+          <figure class="reel">
+            <div class="reel-frame">
+              <video
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster="assets/reels/one-space.webp"
+                data-src="assets/reels/one-space.mp4"
+                aria-label="An empty event space sets itself up for a private dinner, a corporate gala and a birthday. Text reads: One space. Every event."
+              ></video>
+              <button class="reel-toggle" type="button">Play</button>
+            </div>
+            <figcaption>
+              One Space, Every Event
+              <span class="muted"><br />Concept for Freedom Venue, Scarborough</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
 
       <div class="lights" aria-hidden="true"></div>
       <section data-sky="golden">
@@ -1023,11 +1101,11 @@
         requestAnimationFrame(frameTick);
       })();
 
-      // The still image shows first. The video file is only requested once the
-      // page has loaded and the reel is on screen, and pauses when it scrolls away.
-      (function () {
-        var video = document.getElementById("reel");
-        var toggle = document.getElementById("reel-toggle");
+      // The still image shows first. Each video file is only requested once the
+      // page has loaded and its reel is on screen, and pauses when it scrolls away.
+      [].forEach.call(document.querySelectorAll(".reel-frame"), function (frame) {
+        var video = frame.querySelector("video");
+        var toggle = frame.querySelector(".reel-toggle");
         var saveData = navigator.connection && navigator.connection.saveData;
         var stopped = saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1058,7 +1136,7 @@
         }
         if (document.readyState === "complete") watch();
         else addEventListener("load", watch);
-      })();
+      });
     </script>
   </body>
 </html>
