@@ -357,6 +357,10 @@
         .showcase-intro {
           grid-column: 1 / -1;
         }
+        /* a single video sits beside the heading */
+        .showcase-intro:nth-last-child(2) {
+          grid-column: auto;
+        }
       }
       @media (min-width: 56rem) {
         .showcase {
@@ -365,6 +369,9 @@
         }
         .showcase-intro {
           grid-column: auto;
+        }
+        .showcase .reel:nth-child(2):last-child {
+          grid-column: 3;
         }
       }
 
@@ -662,7 +669,7 @@
         <div class="wrap showcase">
           <div class="showcase-intro">
             <h2>Showcase</h2>
-            <p>A few videos we've made, for real venues and imagined ones.</p>
+            <p>Videos we've made, starting with a venue we imagined ourselves.</p>
           </div>
           <figure class="reel">
             <div class="reel-frame">
@@ -680,24 +687,6 @@
             <figcaption>
               One Venue, Every Event
               <span class="muted"><br />An imagined venue by Ascentis Labs</span>
-            </figcaption>
-          </figure>
-          <figure class="reel">
-            <div class="reel-frame">
-              <video
-                muted
-                loop
-                playsinline
-                preload="none"
-                poster="assets/reels/one-space.webp"
-                data-src="assets/reels/one-space.mp4"
-                aria-label="An empty event space sets itself up for a private dinner, a corporate gala and a birthday. Text reads: One space. Every event."
-              ></video>
-              <button class="reel-toggle" type="button">Play</button>
-            </div>
-            <figcaption>
-              One Space, Every Event
-              <span class="muted"><br />Concept for Freedom Venue, Scarborough</span>
             </figcaption>
           </figure>
         </div>
