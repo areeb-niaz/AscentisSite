@@ -335,7 +335,7 @@
         padding-top: var(--section);
       }
 
-      /* Showcase: the heading takes the first cell, videos fill the rest */
+      /* Showcase: heading on top, or beside the videos when there is room */
       .showcase {
         display: grid;
         gap: 2.5rem;
@@ -351,27 +351,20 @@
       }
       @media (min-width: 40rem) {
         .showcase {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 3rem 2rem;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 3rem 1.5rem;
         }
         .showcase-intro {
           grid-column: 1 / -1;
         }
-        /* a single video sits beside the heading */
-        .showcase-intro:nth-last-child(2) {
-          grid-column: auto;
-        }
       }
-      @media (min-width: 56rem) {
+      @media (min-width: 72rem) {
         .showcase {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 4rem 3rem;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 3rem 2rem;
         }
         .showcase-intro {
           grid-column: auto;
-        }
-        .showcase .reel:nth-child(2):last-child {
-          grid-column: 3;
         }
       }
 
@@ -671,6 +664,24 @@
             <h2>Showcase</h2>
             <p>A few videos we've made, for real venues and imagined ones.</p>
           </div>
+          <figure class="reel">
+            <div class="reel-frame">
+              <video
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster="assets/reels/car.webp"
+                data-src="assets/reels/car.mp4"
+                aria-label="A sports car shown off like a car ad inside a chandelier ballroom, until it drives away and leaves the hall. Text reads: Headlights, crystal. Interior, marble. Seats, 350. Condition, never looked better. The car's not included. The hall is."
+              ></video>
+              <button class="reel-toggle" type="button">Play</button>
+            </div>
+            <figcaption>
+              The Car's Not Included
+              <span class="muted"><br />An imagined venue by Ascentis Labs</span>
+            </figcaption>
+          </figure>
           <figure class="reel">
             <div class="reel-frame">
               <video
