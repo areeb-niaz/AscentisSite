@@ -435,15 +435,15 @@
   #homePips i { flex: 1; height: 6px; border-radius: 9px; background: rgba(255,255,255,0.18); }
   #homePips i.on { background: #f2dfb4; }
 
-  #farm { position: fixed; inset: 0; z-index: 30; background: #000; visibility: hidden; }
-  body[data-view="farm"] #farm { visibility: visible; }
-  #farm iframe { display: block; width: 100%; height: 100%; border: 0; }
-  #farm #farmFull { right: 64px; }
-  .home-btn, #farmFull { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; opacity: 0.85; transition: opacity .5s; }
-  .home-btn:hover, #farmFull:hover { opacity: 1; }
-  .home-btn svg, #farmFull svg { width: 24px; height: 24px; }
-  .no-fs #farmFull, .no-fs #homeFullscreen, .no-fs #fullscreen { display: none; }
-  #farm.idle .icon:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  #aquarium { position: fixed; inset: 0; z-index: 30; background: #000; visibility: hidden; }
+  body[data-view="aquarium"] #aquarium { visibility: visible; }
+  #aquarium iframe { display: block; width: 100%; height: 100%; border: 0; }
+  #aquarium #tankFull { right: 64px; }
+  .home-btn, #tankFull { position: fixed; right: 20px; bottom: 20px; width: 36px; height: 36px; opacity: 0.85; transition: opacity .5s; }
+  .home-btn:hover, #tankFull:hover { opacity: 1; }
+  .home-btn svg, #tankFull svg { width: 24px; height: 24px; }
+  .no-fs #tankFull, .no-fs #homeFullscreen, .no-fs #fullscreen { display: none; }
+  #aquarium.idle .icon:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
   /* Prayer times on the home screen */
   .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
@@ -697,9 +697,11 @@
             </svg></span>
             <b>Habits</b><small id="homeHabits"></small>
           </a>
-          <a class="app" href="#farm">
-            <span class="face"><img src="icons/windrow-farm.png" alt="" width="100%" height="100%"></span>
-            <b>Windrow Farm</b><small></small>
+          <a class="app" href="#aquarium">
+            <span class="face"><svg viewBox="0 0 120 120" aria-hidden="true">
+              <rect width="120" height="120" fill="#050304"/><g fill="none" stroke-width="1.4"><path d="M0 116.0L10 118.3L20 118.9L30 117.3L40 114.7L50 113.1L60 113.7L70 116.1L80 118.4L90 118.9L100 117.2L110 114.6L120 113.1M0 114.0L10 112.5L20 109.9L30 108.1L40 108.5L50 110.8L60 113.2L70 114.0L80 112.5L90 109.9L100 108.1L110 108.5L120 110.8M0 105.2L10 103.3L20 103.3L30 105.5L40 108.0L50 109.0L60 107.8L70 105.2L80 103.2L90 103.4L100 105.5L110 108.0L120 109.0M0 98.2L10 100.2L20 102.7L30 104.0L40 103.0L50 100.5L60 98.4L70 98.2L80 100.2L90 102.8L100 104.0L110 103.0L120 100.4" stroke="#e2301c" stroke-opacity=".7"/><path d="M25.7 122.0L25.0 117.2L25.6 112.3L27.4 107.5L29.9 102.7L32.8 97.8L35.5 93.0L37.4 88.2L38.2 83.3L37.7 78.5L35.9 73.7L33.0 68.8L29.0 64.0M26.9 122.0L26.6 117.2L27.2 112.3L28.4 107.5L30.1 102.7L31.9 97.8L33.5 93.0L34.6 88.2L35.1 83.3L34.7 78.5L33.5 73.7L31.6 68.8L29.0 64.0M28.0 122.0L28.3 117.2L28.9 112.3L29.5 107.5L30.2 102.7L30.9 97.8L31.5 93.0L31.8 88.2L31.9 83.3L31.7 78.5L31.2 73.7L30.2 68.8L29.0 64.0M29.1 122.0L30.0 117.2L30.5 112.3L30.6 107.5L30.4 102.7L29.9 97.8L29.5 93.0L29.1 88.2L28.8 83.3L28.8 78.5L28.8 73.7L28.9 68.8L29.0 64.0M30.3 122.0L31.7 117.2L32.1 112.3L31.7 107.5L30.5 102.7L29.0 97.8L27.4 93.0L26.3 88.2L25.7 83.3L25.8 78.5L26.5 73.7L27.5 68.8L29.0 64.0M93.1 122.0L95.2 118.3L97.2 114.7L98.5 111.0L99.0 107.3L98.3 103.7L96.6 100.0L94.1 96.3L91.1 92.7L88.2 89.0L85.8 85.3L84.5 81.7L85.0 78.0M92.5 122.0L93.8 118.3L94.9 114.7L95.6 111.0L95.7 107.3L95.1 103.7L93.9 100.0L92.1 96.3L90.1 92.7L88.0 89.0L86.3 85.3L85.1 81.7L85.0 78.0M92.0 122.0L92.4 118.3L92.7 114.7L92.7 111.0L92.4 107.3L91.9 103.7L91.1 100.0L90.1 96.3L89.0 92.7L87.9 89.0L86.7 85.3L85.8 81.7L85.0 78.0M91.5 122.0L91.0 118.3L90.4 114.7L89.7 111.0L89.1 107.3L88.6 103.7L88.3 100.0L88.2 96.3L88.0 92.7L87.7 89.0L87.2 85.3L86.4 81.7L85.0 78.0M90.9 122.0L89.7 118.3L88.2 114.7L86.8 111.0L85.8 107.3L85.4 103.7L85.6 100.0L86.2 96.3L86.9 92.7L87.5 89.0L87.6 85.3L87.0 81.7L85.0 78.0" stroke="#1cc496"/></g><path transform="translate(66 38) rotate(-8) scale(1.5)" d="M11 0L2.5-4.8-5.3-1.2-11-4.6V4.6L-5.3 1.2 2.5 4.8Z" fill="#ffbe4a"/><path transform="translate(36 54) rotate(-4) scale(0.85)" d="M11 0L2.5-4.8-5.3-1.2-11-4.6V4.6L-5.3 1.2 2.5 4.8Z" fill="#ff4824"/><path transform="translate(88 64) rotate(6) scale(0.85)" d="M11 0L2.5-4.8-5.3-1.2-11-4.6V4.6L-5.3 1.2 2.5 4.8Z" fill="#ff4824"/><path transform="translate(40 27) rotate(-6) scale(0.7)" d="M11 0L2.5-4.8-5.3-1.2-11-4.6V4.6L-5.3 1.2 2.5 4.8Z" fill="#ff4824"/>
+            </svg></span>
+            <b>Aquarium</b><small></small>
           </a>
         </nav>
         <div class="today">
@@ -711,9 +713,9 @@
     </div>
   </section>
 
-  <div id="farm">
-    <button class="icon" id="farmFull" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button class="icon home-btn" id="farmHome" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+  <div id="aquarium">
+    <button class="icon" id="tankFull" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="icon home-btn" id="tankHome" title="Home (H)" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
   </div>
   <section class="sheet" id="appAscentis" aria-label="Ascentis">
     <h1>Ascentis</h1>
@@ -2625,14 +2627,14 @@
   }
 
   // ---- Home screen and apps ----
-  // The address picks the app (#pomodoro, #farm and so on, nothing = home), so refresh and the back button work.
+  // The address picks the app (#pomodoro, #aquarium and so on, nothing = home), so refresh and the back button work.
   // The timer lives in this page, so it keeps running whichever app is open.
   const APPS = {
     home: { title: 'Home' },
     pomodoro: { title: 'Pomodoro', color: 'linear-gradient(150deg, #ff9a4d, #e8402a 50%, #7c1238)' },
     ascentis: { title: 'Ascentis', color: 'linear-gradient(180deg, #fbf3df, #e6d3a6)' },
     habits: { title: 'Habits', color: 'linear-gradient(150deg, #8fc7b8, #1f6b59)' },
-    farm: { title: 'Windrow Farm', color: 'linear-gradient(180deg, #7b5a80, #c46f6c 70%, #9a5426 71%, #6d3a1c)' },
+    aquarium: { title: 'Aquarium', color: '#050304' },
   };
   const goHome = () => { if (app !== 'home') location.hash = ''; };
 
@@ -2652,40 +2654,40 @@
     $('homeHabits').textContent = habits.length ? `${habits.filter(h => habitDone(h, k)).length} of ${habits.length} today` : '';
   }
 
-  // The farm is its own page in a frame: loaded when opened, thrown away when closed
-  let farmIdle;
-  function farmAwake() {
-    $('farm').classList.remove('idle');
-    clearTimeout(farmIdle);
-    farmIdle = setTimeout(() => $('farm').classList.add('idle'), 3000);
+  // The aquarium is its own page in a frame: loaded when opened, thrown away when closed
+  let tankIdle;
+  function tankAwake() {
+    $('aquarium').classList.remove('idle');
+    clearTimeout(tankIdle);
+    tankIdle = setTimeout(() => $('aquarium').classList.add('idle'), 3000);
   }
-  function loadFarm() {
-    if ($('farm').querySelector('iframe')) return;
+  function loadTank() {
+    if ($('aquarium').querySelector('iframe')) return;
     const f = document.createElement('iframe');
-    f.src = 'windrow-farm.html';
-    f.title = 'Windrow Farm';
+    f.src = 'aquarium.html';
+    f.title = 'Aquarium';
     f.allow = 'fullscreen; screen-wake-lock';
     f.onload = () => {
       const w = f.contentWindow;
-      ['mousemove', 'mousedown', 'touchstart'].forEach(ev => w.addEventListener(ev, farmAwake, { passive: true }));
+      ['mousemove', 'mousedown', 'touchstart'].forEach(ev => w.addEventListener(ev, tankAwake, { passive: true }));
       w.addEventListener('keydown', e => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'h' || e.key === 'H') goHome();
         else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
       });
-      farmAwake();
+      tankAwake();
     };
-    $('farm').prepend(f);
+    $('aquarium').prepend(f);
   }
 
   let opening = 0;
   async function openApp() {
-    const id = location.hash.slice(1), next = id in APPS ? id : 'home', turn = ++opening;
+    const id = location.hash.slice(1).replace(/^farm$/, 'aquarium'), next = id in APPS ? id : 'home', turn = ++opening;
     const icon = document.querySelector(`.app[href="#${next}"] .face`), splash = $('splash');
     const fromHome = document.body.dataset.view === 'home' && document.body.classList.contains('ready');
     app = next;
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
-    if (next === 'farm') loadFarm();
+    if (next === 'aquarium') loadTank();
     splash.getAnimations().forEach(a => a.cancel());
     splash.style.display = 'none';
 
@@ -2717,12 +2719,12 @@
       try { await splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' }).finished; } catch {}
       if (turn === opening) splash.style.display = 'none';
     }
-    if (next !== 'farm') setTimeout(() => { if (app !== 'farm') $('farm').querySelector('iframe')?.remove(); }, 400);
+    if (next !== 'aquarium') setTimeout(() => { if (app !== 'aquarium') $('aquarium').querySelector('iframe')?.remove(); }, 400);
   }
   window.addEventListener('hashchange', openApp);
   $('goHome').onclick = goHome;
   document.querySelectorAll('.home-btn').forEach(b => b.onclick = goHome);
-  $('homeFullscreen').onclick = $('farmFull').onclick = toggleFullscreen;
+  $('homeFullscreen').onclick = $('tankFull').onclick = toggleFullscreen;
   if (!document.documentElement.requestFullscreen) document.body.classList.add('no-fs'); // some phones can't
 
   // ---- Sync between devices (Firebase) ----
